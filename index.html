@@ -19,12 +19,12 @@
     .author { margin: 0 0 16px; color: #c8c5bf; font-size: 15px; letter-spacing: .03em; }
     h1 { margin: 0; font-size: clamp(40px, 6vw, 64px); line-height: 1.12; letter-spacing: -.045em; font-weight: 600; }
     .intro { max-width: 610px; margin: 22px 0 0; color: #c8c5bf; font-size: 21px; }
+    .start-here { max-width: 610px; margin: 24px 0 0; padding-left: 16px; border-left: 3px solid #72d5ca; }
     .follow { margin: 18px 0 0; color: #bdbab3; font-size: 16px; }
     .follow a { color: #eceae4; }
     section { --accent: #72d5ca; padding: 44px 0; }
     section[aria-labelledby="voice"] { --accent: #edcf80; }
     section + section { border-top: 1px solid #30302e; }
-    .series-label { margin: 0 0 12px; color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
     h2 { margin: 0 0 14px; font-size: clamp(25px, 3.5vw, 30px); line-height: 1.25; letter-spacing: -.025em; font-weight: 600; }
     .description { max-width: 760px; margin: 0 0 26px; color: #bdbab3; }
     .articles { list-style: none; padding: 0; margin: 0; }
@@ -52,11 +52,11 @@
       <p class="author">Deepali Shinde</p>
       <h1>AI Engineering</h1>
       <p class="intro">Practical guides for software engineers learning to build AI products.</p>
+      <p class="start-here"><strong>Start here · <a href="series/foundations-of-ai-engineering/software-to-ai-engineering-first-product.html">Building Your First AI Product</a></strong><br>If you already build software, these six mental models show what changes when you add a model to your application.</p>
       <p class="follow">Follow along on <a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
     </header>
     <main>
       <section aria-labelledby="foundations">
-        <p class="series-label">Series 01 · Start here</p>
         <h2 id="foundations">Foundations of AI Engineering</h2>
         <p class="description">For software engineers who want to understand AI engineering and start building AI products. Learn how models, application logic, context, state, and tools fit together, and how to evaluate the resulting system.</p>
         <ul class="articles">
@@ -65,7 +65,6 @@
         </ul>
       </section>
       <section aria-labelledby="voice">
-        <p class="series-label">Series 02 · Explore voice</p>
         <h2 id="voice">Voice AI Engineering</h2>
         <p class="description">For engineers who want to understand how conversational voice agents work and start building them. Explore how speech, models, backend tools, and call handling come together in a working conversation.</p>
         <ul class="articles">
@@ -73,7 +72,6 @@
         </ul>
       </section>
       <section aria-labelledby="practice">
-        <p class="series-label">Series 04 · Agentic SDLC</p>
         <h2 id="practice">AI Engineering in Practice</h2>
         <p class="description">Follow a three-part Agentic SDLC series from building a local playbook, through verifying a bug fix, to using what you learned in the next investigation.</p>
         <ul class="articles">
