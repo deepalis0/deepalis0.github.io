@@ -1,0 +1,174 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agentic SDLC: Get More Engineering Value from Your AI Tokens | Deepali Shinde</title><meta name="description" content="Part 1: derive local skills, issue buckets and code-review checklists from the architecture, test the full experience, refine the playbook, then share it."><meta name="author" content="Deepali Shinde"><meta name="series_id" content="series-4"><meta name="series_title" content="AI Engineering in Practice"><link rel="canonical" href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-engineering-value.html"><meta property="og:url" content="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-engineering-value.html"><meta property="og:type" content="article"><meta property="og:title" content="Agentic SDLC: Get More Engineering Value from Your AI Tokens"><meta property="og:description" content="Part 1: derive local skills, issue buckets and code-review checklists from the architecture, test the full experience, refine the playbook, then share it."><style>
+:root{color-scheme:dark;--ink:#eceae4;--muted:#a5a29c;--rule:#30302e;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--model:#edcf80;--app:#72d5ca;--person:#e8a6b9;--data:#b5c8d5}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#000;color:var(--ink);font:18px/1.72 Georgia,"Times New Roman",serif}a{color:inherit;text-decoration-color:#747874;text-underline-offset:4px}a:hover{color:#fff}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--app);outline-offset:4px}button,select{font:inherit;color:var(--ink);background:#181b18;border:1px solid #666;border-radius:7px;padding:7px 12px;cursor:pointer}button[aria-pressed=true]{border-color:var(--app);background:#12362f}button:disabled{opacity:.45;cursor:default}input{accent-color:var(--app)}.skip{position:absolute;left:20px;top:-80px}.skip:focus{top:10px}.shell{max-width:1190px;margin:auto;padding:64px 36px 100px;display:grid;grid-template-columns:210px minmax(0,790px);gap:64px;align-items:start}.index{position:sticky;top:38px;max-height:calc(100vh - 76px);overflow-y:auto;font-size:13px;line-height:1.5}.index strong{display:block;font-size:11px;font-weight:400;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}.index a{display:block;text-decoration:none;padding:10px 0;border-bottom:1px solid var(--rule);color:#c5c2bb}.index a:hover{color:white}article{min-width:0}h1,h2,h3,header,.index,.mobile-index,.demo,.flow,.footer,.reading-link,.endnote,.code-label{font-family:var(--sans)}.series{color:var(--muted);font-size:13px;letter-spacing:.07em;margin:0 0 18px}h1{font-size:clamp(34px,4.1vw,49px);line-height:1.13;letter-spacing:-.045em;font-weight:560;margin:20px 0 22px}h2{font-size:28px;line-height:1.28;letter-spacing:-.025em;font-weight:550;margin:66px 0 20px}h3{font-size:19px;line-height:1.4;font-weight:600;margin:32px 0 14px}.subtitle{font-size:21px;line-height:1.55;color:#c8c5bf;margin:0 0 18px}.byline{font-size:13px;color:var(--muted);margin:25px 0 38px}p{margin:0 0 21px}li{margin:0 0 13px}ul,ol{padding-left:23px;margin:20px 0 26px}strong{font-weight:650}blockquote{margin:30px 0;padding:9px 0 9px 23px;border-left:3px solid var(--app);font-size:23px;line-height:1.55}blockquote p{margin:0}.lead{font-size:21px;line-height:1.65}.note,.caption{font-size:14px;color:var(--muted);line-height:1.6}.callout{padding:20px 24px;background:#101110;border-left:2px solid #69776d;margin:28px 0}.callout p:last-child{margin:0}.mobile-index{display:none}figure{margin:26px 0 30px}figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin-top:15px}.demo{padding:23px 24px;background:#101110;border:1px solid #363b37;border-radius:14px}.demo-title{font-size:16px;letter-spacing:.01em;margin-bottom:15px}.variants{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.variants button{font-size:13px}.lane{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}.lane-name{font-size:13px;font-weight:650;line-height:1.3}.lane-name small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:4px}.track{height:39px;background:repeating-linear-gradient(90deg,#1a1d1a 0,#1a1d1a calc(25% - 1px),#343a34 calc(25% - 1px),#343a34 25%);position:relative;border-radius:5px;overflow:hidden}.track:after{content:"";position:absolute;left:var(--progress,0%);top:0;bottom:0;border-left:2px solid #fff;z-index:3}.ghost{position:absolute;inset:0;opacity:.24}.reveal{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--progress,0%)) 0 0)}.segment{position:absolute;top:10px;height:19px;border-radius:4px;opacity:.9;background:var(--data);border:1px solid currentColor}.segment.wave{background-image:repeating-linear-gradient(90deg,transparent 0,transparent 4px,#0006 4px,#0006 6px)}.segment.wait{background:transparent!important;border-style:dashed}.lane:nth-child(1){color:var(--person)}.lane:nth-child(2){color:var(--model)}.lane:nth-child(3){color:var(--data)}.lane:nth-child(4){color:var(--app)}.legend{font-size:12px;line-height:1.5;color:var(--muted);margin:14px 0}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.controls button,.controls select,.controls label{font-size:13px}.scrub-label{display:block;font-size:12px;color:var(--muted);margin-top:14px}.scrub{width:100%;display:block;margin:10px 0}.demo-status{font-size:13px;color:var(--muted);margin:6px 0}.scene-note{font-size:15px;line-height:1.55;min-height:72px;margin:12px 0 0}.motion{display:none}.js .motion{display:block}.still h3{font-size:17px;margin-top:22px}.still li{font-size:15px;line-height:1.6}.js .still{display:none}.js .demo.static .still{display:block}.js .demo.static .motion{display:none}.mode{font-size:12px;margin-top:12px;display:none}.js .mode{display:inline-block}.code-panel{background:#101110;border:1px solid #343934;border-radius:8px;padding:20px;overflow-x:auto;font:15px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.code-label{font-size:13px;color:var(--muted);margin-bottom:8px}.data-table{overflow:auto;margin:25px 0}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.55}th,td{padding:14px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #414641}th{color:var(--app)}td:first-child{font-weight:600;width:25%}.footer{border-top:1px solid #444;margin-top:56px;padding:28px 0 45px;font-size:14px;line-height:1.6}.footer p{margin:0 0 12px}.flow{background:#101110;border:1px solid #363b37;border-radius:14px;padding:28px 23px;position:relative}.flow-top{font-size:14px;color:var(--muted);margin-bottom:20px}.flow-step{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:16px;position:relative;padding:0 0 28px}.flow-step:not(:last-child):before{content:"";position:absolute;left:14px;top:33px;bottom:5px;border-left:2px solid #bfc6c0}.flow-step:not(:last-child):after{content:"↓";position:absolute;left:8px;bottom:0;color:#bfc6c0;font:24px/1 sans-serif}.shape{width:26px;height:26px;border:3px solid var(--app);border-radius:5px 8px 4px 7px;display:block;margin-top:3px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,transparent,transparent 4px,#72d5ca22 4px,#72d5ca22 5px)}.shape.start{border-radius:50%;border-color:var(--data)}.shape.decision{transform:rotate(45deg) scale(.8);border-color:var(--model);border-radius:2px}.shape.human{border-color:var(--person)}.flow-step b{font:600 21px/1.3 "Chalkboard SE","Comic Sans MS",system-ui,sans-serif;display:block}.flow-step small{font-size:13px;line-height:1.5;color:var(--muted);display:block;margin:5px 0 0}.flow-content{min-width:0;display:flex;flex-direction:column}.flow-content .branch{order:2}.branch{border-left:2px solid var(--model);margin:13px 0 6px;padding:0 0 0 16px;font-size:14px;line-height:1.5}.branch strong{color:var(--model)}.branch span{color:var(--muted)}.flow-return{color:var(--app);font-size:14px;border-top:1px dashed #5d766e;padding-top:18px;margin:0}.reading-link{font-size:15px;color:var(--muted)}.endnote{font-size:13px;color:var(--muted);margin-top:40px}
+
+.article-body{max-width:none}
+.article-body > p,.article-body > .reading-section > p{margin:22px 0}
+.article-body .reading-section{margin-top:66px}
+.article-body h2{margin:0 0 20px;text-wrap:balance}
+.article-body h3{margin:32px 0 14px;text-wrap:balance}
+.article-body ul,.article-body ol{margin:14px 0 26px;padding-left:1.35em}
+.article-body li{padding-left:.3em;margin:0 0 13px;line-height:1.72}
+.article-body li:last-child{margin-bottom:0}
+.article-body li::marker{color:var(--muted)}
+.article-body strong{font-weight:700}
+.article-body blockquote{margin:24px 0;padding:2px 0 2px 22px;border-left:2px solid #77776f;font-size:18px;font-style:italic;line-height:1.72}
+.article-body blockquote p{margin:18px 0}
+.article-body .code-label{margin:22px 0 8px}
+.article-body .reading-link{margin-top:28px;font-size:15px}
+@media(max-width:520px){.article-body .reading-section{margin-top:48px}.article-body h3{font-size:19px;margin-top:30px}.article-body blockquote{font-size:17px}.article-body .lead{font-size:20px}}
+@media(min-width:1050px){.flow-content{display:block}.flow-step .branch{float:right;width:41%;margin:0 0 7px 18px}.flow-step{padding-bottom:34px}}
+@media(max-width:980px){.shell{display:block;max-width:790px;padding:38px 24px 0}.index{display:none}.mobile-index{display:block;border-top:1px solid #363b37;border-bottom:1px solid #363b37;padding:20px 0;margin:30px 0}.mobile-index strong{font-size:13px;color:var(--muted)}.mobile-index a{display:block;text-decoration:none;font-size:13px;padding:10px 0;border-bottom:1px solid var(--rule);color:#c5c2bb}.mobile-index a:last-child{border-bottom:0}h1{font-size:39px}}
+@media(max-width:520px){body{font-size:17px;line-height:1.72}.shell{padding:26px 20px 60px}h1{font-size:36px}.subtitle{font-size:19px}h2{font-size:25px;margin-top:48px}.demo{padding:18px 12px}.lane{grid-template-columns:67px minmax(0,1fr);gap:7px}.lane-name{font-size:12px}.lane-name small{font-size:10px}.track{height:36px}.scene-note{min-height:100px}.flow{padding:23px 16px}.flow-step{column-gap:12px}.flow-step b{font-size:20px}.branch{font-size:14px}.code-panel{padding:15px;font-size:14px}blockquote{font-size:21px}th,td{padding:12px 8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .demo .motion{display:none}.js .demo .still{display:block}.js .demo .mode{display:none}}
+
+
+
+.part-label{font:600 14px/1.5 var(--sans);color:var(--app);margin:0 0 14px}
+.setup-demo{font-family:var(--sans);padding:20px 16px;background:#101110;border:1px solid #363b37;border-radius:14px}
+.setup-demo svg{width:100%;min-width:650px;height:auto;display:block}.setup-canvas{overflow-x:auto}.setup-canvas:focus-visible{outline:2px solid var(--app);outline-offset:3px}
+.setup-motion{display:none}.js .setup-motion{display:block}.js .setup-static{display:none}
+.setup-demo svg text{fill:var(--ink);font:600 18px var(--sans)}
+.setup-demo svg .setup-small{font-size:13px;font-weight:400;fill:var(--data)}
+.setup-demo svg .setup-state{font-size:14px;fill:var(--app)}
+.setup-node rect{fill:#141914;stroke:#536057;stroke-width:2}
+.setup-node.active rect{stroke:var(--model);stroke-width:3}
+.setup-node.human rect{stroke:var(--person)}
+.setup-static{font-size:15px;line-height:1.6}
+.setup-demo .controls{margin-top:8px}
+.setup-demo #trial-status{min-height:2.8em}
+@media(max-width:520px){.setup-demo{padding:15px 9px}.setup-demo svg text{font-size:19px}.setup-demo svg .setup-small{font-size:14px}.setup-demo svg .setup-state{font-size:15px}.setup-demo .controls{gap:6px}.setup-demo .controls button{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){.js .setup-motion{display:none}.js .setup-static{display:block}}
+</style><style id="blog-navigation-footer-style">
+.blog-masthead{max-width:1120px;margin:0 auto;padding:24px 30px;border-bottom:1px solid #30302e;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#eceae4}
+@media(max-width:740px){.blog-masthead{padding:20px}}
+@media print{.blog-masthead{display:none!important}}
+
+.blog-discovery{margin-top:80px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.blog-discovery .discovery-prompt{margin:0 0 10px;padding:0;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a{display:inline;padding:0;border:0;color:#eceae4;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-discovery .discovery-more{font-size:14px;font-weight:500}
+.blog-discovery .discovery-follow{margin:22px 0 0;padding:0;font:400 12px/1.9 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a:hover,.blog-standard-footer a:hover{color:#fff;text-decoration-color:#fff}
+.blog-discovery a:focus-visible,.blog-standard-footer a:focus-visible{outline:2px solid #eceae4;outline-offset:4px}
+footer.blog-standard-footer{display:block;max-width:none;margin:48px 0 0;padding:26px 0 0;border-top:1px solid #41453e;font:15px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eceae4}
+.blog-standard-footer .blog-reader-links{margin:0;font:inherit;color:inherit}
+.blog-standard-footer .blog-reader-links p{margin:0 0 12px;font:inherit}
+.blog-standard-footer a{color:inherit;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-standard-footer .blog-reader-links .github-support{margin-top:23px;font-size:12px;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #262824;margin-top:27px;padding:18px 0 28px;font-size:11px;line-height:1.6;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta a{white-space:nowrap;text-decoration:none}
+.blog-standard-footer .blog-footer-meta a:hover{text-decoration:underline}
+.article-scope-note{font:12px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a5a29c;margin-top:28px}
+@media print{.blog-discovery,footer.blog-standard-footer{display:none!important}}
+</style>
+</head><body id="top" data-slug="agentic-sdlc-engineering-value">
+<header class="blog-masthead">Deepali Shinde · AI Engineering</header>
+<a class="skip" href="#article">Skip to article</a><main class="shell"><aside class="index"><nav aria-label="Article contents"><strong>In this article</strong><a href="#architecture">Derive the local playbook</a><a href="#trial">Test the whole experience</a><a href="#share">Share the reviewed setup</a><a href="#learn">Keep learning through use</a></nav><div class="blog-discovery">
+<p class="discovery-prompt">Enjoying this article?</p>
+<a class="discovery-more" href="https://deepalis0.github.io/">Explore more blogs <span aria-hidden="true">→</span></a>
+<p class="discovery-follow">Follow my work on<br><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+</div></aside><article id="article"><header><p class="series">Series: AI Engineering in Practice · Part 1 of 3</p><p class="part-label">Build the local playbook</p><h1>Agentic SDLC: Get More Engineering Value from Your AI Tokens</h1><p class="subtitle">Build the local playbook from your architecture, test the whole experience, then share it.</p><p class="byline">By Deepali Shinde · 4–5 minute read · Animation optional</p></header><div class="article-intro">
+<p class="lead">A coding agent can produce a feature or fix while missing which component owns the change or how to verify it. Re-explaining those design decisions every session wastes knowledge from earlier work.</p>
+<p>In my voice-agent work, an <strong>agentic software development lifecycle (SDLC)</strong> connects that work through a shared playbook: saved task instructions, architecture references, review checks and issue records in the code repository. Engineers and coding agents use it for investigation, design, implementation, review, testing and documentation.</p>
+<p>A new feature enters through the design and relevant history; a reported bug enters through evidence reconstruction. Both leave better guidance for the next task. Here is how to build that starting point locally.</p>
+</div>
+<figure class="flow"><p class="flow-top">Part 1 · Build, test, refine, share</p>
+<div class="flow-step"><i class="shape human" aria-hidden="true"></i><div class="flow-content"><b>Lead builds locally</b><small>Architecture → skills, issue buckets and review checklists.</small></div></div>
+<div class="flow-step"><i class="shape decision" aria-hidden="true"></i><div class="flow-content"><div class="branch"><strong>Gaps found → Refine and retest</strong><br><span>Correct the procedure, category or check.</span></div><b>Test the whole experience</b><small>At least one bug bash: internal end-to-end testing or dogfooding.</small></div></div>
+<div class="flow-step"><i class="shape human" aria-hidden="true"></i><div class="flow-content"><b>Share the reviewed setup</b><small>Give everyone the same maintained starting point.</small></div></div>
+<div class="flow-step"><i class="shape" aria-hidden="true"></i><div class="flow-content"><b>Keep learning through use</b><small>Verified fixes and observations improve shared guidance.</small></div></div>
+<p class="flow-return">↶ Each completed task improves the next investigation.</p><figcaption>Trial and refinement precede sharing; ongoing use improves the playbook.</figcaption></figure><nav class="mobile-index" aria-label="Article contents on small screens"><strong>In this article</strong><a href="#architecture">Derive the local playbook</a><a href="#trial">Test the whole experience</a><a href="#share">Share the reviewed setup</a><a href="#learn">Keep learning through use</a><div class="blog-discovery">
+<p class="discovery-prompt">Enjoying this article?</p>
+<a class="discovery-more" href="https://deepalis0.github.io/">Explore more blogs <span aria-hidden="true">→</span></a>
+<p class="discovery-follow">Follow my work on<br><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+</div></nav><div class="article-body">
+
+<section class="reading-section" aria-labelledby="architecture"><h2 id="architecture">Turn the architecture into instructions the agent can use</h2>
+<p>The lead starts with the architecture and written design decisions, then creates three connected repository artifacts:</p>
+<ul><li><strong>Skills:</strong> task instructions: what to inspect, do and return.</li><li><strong>Issue buckets:</strong> Cause-based categories, such as call orchestration, grouping known issues and their fixes in shared Markdown. Call-specific evidence stays in Jira.</li><li><strong>Review checklists:</strong> what to inspect, why it matters and where the implementing code lives.</li></ul>
+<p>For a voice app, generating a goodbye and finishing playback are separate operations. Encode that boundary in a minimal skill for investigating cutoffs:</p>
+<p class="code-label">Starter file: <code>.cursor/skills/voice-triage/SKILL.md</code></p>
+<pre class="code-panel"><code>---
+name: voice-triage
+description: Investigate a voice call whose closing speech was cut off.
+---
+Inspect the supplied transcript, playback-completion and hangup events.
+Reconstruct their order and inspect the owning call-control code.
+Return the observed sequence, missing evidence and next check.
+Do not propose a change before reviewing that evidence.</code></pre>
+<p>Save this example at the project path shown. <a href="https://cursor.com/docs/skills">Cursor discovers project skills</a> in these folders; invoke <code>/voice-triage</code> in chat with the relevant design and permitted incident evidence.</p>
+<p><strong>Paired review check:</strong> “For normal closing, does call-control code wait for the closing response’s playback completion before hangup? Check the matching response so speech is not cut off.”</p>
+<p>In my setup, skills use <a href="https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills">three levels, loaded progressively</a>: a description for selection, the procedure in <code>SKILL.md</code>, and supporting resources when needed.</p>
+<p>A retrieval recipe supplies commands; a script reduces noisy evidence to a timeline; the agent interprets it. Model context goes toward the decision. Skills reference shared records rather than copying them.</p>
+</section>
+<section class="reading-section" aria-labelledby="trial"><h2 id="trial">Use a bug bash to test the setup itself</h2>
+<p>Start locally with one known cutoff incident in one affected flow to test the draft instructions. Before sharing, complete <strong>at least one round of bug bashing across the entire experience</strong>: internal end-to-end testing or dogfooding, where colleagues use the product themselves. Exercise successes and failures.</p>
+<figure class="setup-demo" id="local-trial">
+<p class="demo-title"><strong>A finding changes the playbook before it is shared</strong></p>
+<div class="setup-motion">
+<div class="setup-canvas" tabindex="0" aria-label="Local trial diagram; scroll horizontally on narrow screens"><svg viewBox="0 0 760 430" role="img" aria-labelledby="trial-title trial-desc">
+<title id="trial-title">Local playbook refinement</title><desc id="trial-desc">Architecture seeds a local draft. A bug bash returns a missing review check to an engineer. The revised playbook is retested before becoming the shared setup.</desc>
+<defs><marker id="trial-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="#7f9a90"/></marker></defs>
+<g class="setup-paths" fill="none" stroke="#7f9a90" stroke-width="2" marker-end="url(#trial-arrow)">
+<path id="path-seed" d="M190 94H280"/><path id="path-trial" d="M490 94H565"/><path id="path-finding" d="M655 160V220H390V270"/><path id="path-refine" d="M350 270V190"/><path id="path-share" d="M700 160V275"/>
+</g>
+<g class="setup-node" id="node-architecture"><rect x="15" y="52" width="175" height="86" rx="9"/><text x="102" y="88" text-anchor="middle">Architecture</text><text x="102" y="118" text-anchor="middle" class="setup-small">Designs + decisions</text></g>
+<g class="setup-node" id="node-playbook"><rect x="280" y="32" width="210" height="158" rx="9"/><text x="385" y="67" text-anchor="middle">Local playbook</text><text x="385" y="99" text-anchor="middle" class="setup-small">Skills · issue buckets</text><text x="385" y="129" text-anchor="middle" class="setup-small" id="trial-check">Review check: draft</text><text x="385" y="164" text-anchor="middle" class="setup-state" id="trial-version">v0 · local</text></g>
+<g class="setup-node" id="node-experience"><rect x="565" y="42" width="180" height="118" rx="9"/><text x="655" y="78" text-anchor="middle">Full experience</text><text x="655" y="109" text-anchor="middle" class="setup-small">End-to-end / dogfood</text><text x="655" y="140" text-anchor="middle" class="setup-state" id="trial-test">Not exercised</text></g>
+<g class="setup-node human" id="node-review"><rect x="280" y="270" width="210" height="108" rx="9"/><text x="385" y="308" text-anchor="middle">Engineer review</text><text x="385" y="345" text-anchor="middle" class="setup-state" id="trial-review">Await findings</text></g>
+<g class="setup-node" id="node-team"><rect x="565" y="275" width="180" height="103" rx="9"/><text x="655" y="313" text-anchor="middle">Shared setup</text><text x="655" y="348" text-anchor="middle" class="setup-state" id="trial-shared">Not released</text></g>
+<text x="495" y="244" text-anchor="middle" class="setup-small" id="trial-finding">Findings return for review</text>
+<circle id="trial-packet" r="7" fill="#edcf80" stroke="#000" stroke-width="2"/>
+<text x="15" y="416" class="setup-small">Illustrative workflow • Engineer-reviewed updates</text>
+</svg></div>
+<div class="controls"><button type="button" id="trial-play" aria-pressed="false">Play</button><button type="button" id="trial-replay">Replay</button><button type="button" id="trial-prev" aria-label="Previous stage">← Stage</button><button type="button" id="trial-next" aria-label="Next stage">Stage →</button><label>Speed <select id="trial-speed"><option value="1">1×</option><option value="2">2×</option></select></label></div>
+<label class="scrub-label" for="trial-scrub">Explore the local trial</label><input id="trial-scrub" type="range" min="0" max="6" step="0.01" value="0" class="scrub"><p id="trial-status" class="demo-status" aria-live="polite">Paused · Architecture seeds the draft</p>
+</div>
+<ol class="setup-static"><li>Architecture seeds skills, issue buckets and review checks.</li><li>A full-experience trial exposes a missing check.</li><li>An engineer reviews the finding and refines the playbook.</li><li>The revised setup is retested, then shared.</li></ol>
+<figcaption>Follow the finding back into the local playbook. A drafted setup becomes a shared resource only after the trial and refinement. Playback adds about 24 seconds.</figcaption></figure>
+<p>Have the agent investigate a cutoff using the draft skill. If it checks only the transcript, add playback evidence to its procedure and review checklist. Rerun that investigation with the revised instructions, then continue testing the remaining product flows.</p>
+
+</section>
+<section class="reading-section" aria-labelledby="share"><h2 id="share">Share a reviewed starting point</h2>
+<p>Review the setup with component owners, then share it in the repository so contributors inherit the relevant design, history and checks.</p>
+<p><strong>An issue is marked Done only when an engineer explicitly confirms it has been tested and verified.</strong> Carry this rule into the setup; merging a patch is not verification.</p>
+</section>
+<section class="reading-section" aria-labelledby="learn"><h2 id="learn">Make each fix useful to the next task</h2>
+<p>Put knowledge maintenance in each skill’s completion steps: store findings and propose guidance changes for engineer review. In my setup, procedure repairs accompany the code change; new design decisions also prompt updates to affected skills and checks.</p>
+<p>Records show which components need attention, which uncertain patterns are being watched, and how user behavior is changing. Slack reports and analytics triggers can start investigations. This self-healing loop retains engineer approval for changes and verification.</p>
+<p>How does the playbook guide actual work? <a href="agentic-sdlc-from-report-to-verified-fix.html">Part 2 follows a report through investigation and verified completion</a>. For keeping that knowledge useful afterward, continue to <a href="agentic-sdlc-learning-loop.html">Part 3’s learning loop</a>.</p>
+</section></div><footer class="blog-standard-footer" aria-label="Explore more and follow">
+<div class="blog-reader-links">
+<p><strong><a href="https://deepalis0.github.io/">Keep exploring and learning AI engineering <span aria-hidden="true">→</span></a></strong></p>
+<p>For practical insights on transitioning into AI engineering and building AI products, follow me on <a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+<p class="github-support">Enjoyed this article? <a href="https://github.com/deepalis0/deepalis0.github.io">Support these explainers with a star on GitHub</a>, or share it with someone who might find it useful.</p>
+</div>
+<div class="blog-footer-meta"><span>Deepali Shinde · AI Engineering</span><a href="#top">Back to top ↑</a></div>
+</footer></article></main><script>
+(()=>{'use strict';document.documentElement.classList.add('js');const d=document.getElementById('local-trial');if(!d)return;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),get=id=>document.getElementById(id);
+const play=get('trial-play'),scrub=get('trial-scrub'),status=get('trial-status'),packet=get('trial-packet');
+const pathIds=['path-seed','path-trial','path-finding','path-refine','path-trial','path-share'];
+const owners=['node-playbook','node-experience','node-review','node-playbook','node-experience','node-team'];
+const labels=['Architecture seeds the draft','Exercise the full experience','Return the missing check','Review and refine the playbook','Retest the revised setup','Share the reviewed setup'];
+let p=0,running=false,last=null,raf=0,announcement='';
+function frameFor(value){const at=Math.max(0,Math.min(6,value)),phase=Math.min(5,Math.floor(at));return{at,phase,fraction:at===6?1:at-phase,refined:at>=4,retested:at>=5,shared:at>=6};}
+function draw(){const f=frameFor(p),path=get(pathIds[f.phase]),point=path.getPointAtLength(path.getTotalLength()*f.fraction);packet.setAttribute('transform','translate('+point.x+' '+point.y+')');packet.setAttribute('fill',f.phase===2?'#edcf80':f.phase===3?'#e8a6b9':'#72d5ca');scrub.value=String(p);
+get('trial-version').textContent=f.refined?'v1 · refined':'v0 · local';get('trial-check').textContent=f.refined?'Review check: refined':'Review check: draft';
+get('trial-test').textContent=f.retested?'Retest passed':p>=4?'Retesting v1':p>=2?'Finding captured':p>=1?'Trial running':'Not exercised';
+get('trial-review').textContent=f.refined?'Change accepted':p>=3?'Reviewing check':p>=2?'Missing check':'Await findings';
+get('trial-shared').textContent=f.shared?'v1 · shared':'Not released';get('trial-finding').textContent=p>=2?'Missing check → reviewed update':'Findings return for review';
+d.querySelectorAll('.setup-node').forEach(n=>n.classList.toggle('active',n.id===owners[f.phase]));
+play.textContent=running?'Pause':'Play';play.setAttribute('aria-pressed',String(running));play.disabled=reduced.matches;
+get('trial-prev').disabled=p===0;get('trial-next').disabled=p===6;
+const msg=(p===6?'Complete':running?'Playing':'Paused')+' · '+labels[f.phase];if(msg!==announcement){status.textContent=msg;announcement=msg;}}
+function stop(){running=false;last=null;cancelAnimationFrame(raf);draw();}
+function tick(t){if(!running)return;if(last!==null)p=Math.min(6,p+(t-last)/4000*Number(get('trial-speed').value));last=t;if(p===6){running=false;last=null;}draw();if(running)raf=requestAnimationFrame(tick);}
+play.addEventListener('click',()=>{if(reduced.matches)return;if(running){stop();return;}if(p===6)p=0;running=true;last=null;draw();raf=requestAnimationFrame(tick);});
+get('trial-replay').addEventListener('click',()=>{stop();p=0;draw();});
+get('trial-prev').addEventListener('click',()=>{stop();p=Math.max(0,Math.ceil(p)-1);draw();});
+get('trial-next').addEventListener('click',()=>{stop();p=Math.min(6,Math.floor(p)+1);draw();});
+scrub.addEventListener('input',()=>{const value=Number(scrub.value);stop();p=Math.max(0,Math.min(6,value));draw();});
+reduced.addEventListener('change',stop);draw();
+})();
+</script></body></html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agentic SDLC: Make Every Fix Improve the Next Investigation | Deepali Shinde</title><meta name="description" content="Turn verified fixes into scoped issue history, review checks and skills, while keeping uncertain architectural patterns under watch."><meta name="author" content="Deepali Shinde"><meta name="series_id" content="series-4"><meta name="series_title" content="AI Engineering in Practice"><link rel="canonical" href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-learning-loop.html"><meta property="og:url" content="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-learning-loop.html"><meta property="og:type" content="article"><meta property="og:title" content="Agentic SDLC: Make Every Fix Improve the Next Investigation"><meta property="og:description" content="Make each fix useful to the next task without turning one incident into a universal rule."><style>
+:root{color-scheme:dark;--ink:#eceae4;--muted:#a5a29c;--rule:#30302e;--gold:#edcf80;--teal:#72d5ca;--rose:#e8a6b9;--slate:#b5c8d5;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#000;color:var(--ink);font:18px/1.72 Georgia,serif}a{color:inherit;text-underline-offset:4px;text-decoration-color:#77776f}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:4px}.skip{position:absolute;top:-60px;left:20px}.skip:focus{top:10px}.shell{max-width:1190px;margin:auto;padding:56px 30px 70px;display:grid;grid-template-columns:205px minmax(0,790px);gap:56px;align-items:start}.index{position:sticky;top:30px;max-height:calc(100vh - 60px);overflow:auto;font:13px/1.6 var(--sans)}.index strong,.mobile-index strong{font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-size:11px}.index nav a,.mobile-index nav a{display:block;padding:11px 0;border-bottom:1px solid var(--rule);text-decoration:none}.mobile-index{display:none}article{min-width:0}h1,h2,header,figure{font-family:var(--sans)}h1{font-size:clamp(32px,4vw,48px);line-height:1.15;letter-spacing:-.04em;font-weight:560;margin:18px 0 22px}h2{font-size:27px;line-height:1.3;font-weight:550;letter-spacing:-.02em;margin:0 0 20px}section.reading{margin-top:54px}.article-body section{margin-top:54px}p{margin:0 0 22px}li{padding-left:.3em;margin-bottom:12px}ul{padding-left:1.25em;margin:18px 0 26px}.series,.byline{font-size:13px;color:var(--muted)}.subtitle{font-size:21px;line-height:1.5;color:#c9c5bf}.lead{font-size:20px}figure{margin:30px 0 34px}figcaption{font-size:14px;line-height:1.5;color:var(--muted);margin-top:14px}.demo{padding:18px;border:1px solid #363b37;border-radius:12px;background:#101110}.setup{font-size:12px;color:var(--muted);margin:0 0 14px}.setup b{color:var(--rose);font-weight:500}.branch,.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}button,select{background:#181b18;color:var(--ink);border:1px solid #5a605b;border-radius:5px;font:13px var(--sans);padding:8px 10px;cursor:pointer}button[aria-pressed=true]{border-color:var(--teal);background:#14352e}button:disabled{opacity:.4;cursor:default}.map{position:relative;height:290px;margin:10px 0 0}.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.wires path{fill:none;stroke:#52605b;stroke-width:1.5;vector-effect:non-scaling-stroke}.wires .watch-wire{stroke-dasharray:5 6}.wires polyline{fill:none;stroke:var(--teal);stroke-width:2.5;vector-effect:non-scaling-stroke}.node{position:absolute;transform:translate(-50%,-50%);width:29%;max-width:170px;text-align:center;font:13px/1.35 var(--sans);background:#101110;padding:7px 2px}.node .icon{display:block;font-size:26px;line-height:1.15}.node strong{display:block;font-weight:600}.node small{display:block;min-height:34px;font-size:12px;line-height:1.35;margin-top:6px;color:var(--ink)}.node[data-node=signal]{left:13%;top:21%;color:var(--slate)}.node[data-node=investigate]{left:50%;top:21%;color:var(--gold)}.node[data-node=engineer]{left:87%;top:21%;color:var(--rose)}.node[data-node=record]{left:13%;top:77%;color:var(--slate)}.node[data-node=guide]{left:50%;top:77%;color:var(--teal)}.node[data-node=next]{left:87%;top:77%;color:var(--gold)}.node.active{outline:1px solid currentColor;border-radius:7px}.packet{position:absolute;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px #72d5ca22;pointer-events:none;z-index:2}.status{font:13px/1.45 var(--sans);color:var(--muted);min-height:20px;margin:6px 0 12px}.controls{margin-top:10px}.controls label{font:12px var(--sans)}input[type=range]{width:100%;accent-color:var(--teal);margin:12px 0}.scrub-label{display:block;font:12px var(--sans);color:var(--muted)}.legend{font:12px/1.5 var(--sans);color:var(--muted);margin:8px 0 0}.motion{display:none}.js .motion{display:block}.static-story{font:14px/1.6 var(--sans);margin:12px 0 0}.static-story p{margin-bottom:12px}.js .static-story{display:none}.js .demo.static .static-story{display:block}.js .demo.static .motion{display:none}.mode{display:none;margin-top:12px}.js .mode{display:inline-block}
+@media(max-width:980px){.shell{display:block;max-width:790px;padding:32px 24px 55px}.index{display:none}.mobile-index{display:block;font:13px/1.5 var(--sans);margin:30px 0}}
+@media(max-width:520px){body{font-size:17px}.shell{padding:25px 18px 50px}h1{font-size:34px}h2{font-size:25px}.subtitle{font-size:19px}.demo{padding:12px 9px}.map{height:290px}.node{font-size:11px}.node small{font-size:11px;min-height:45px}.node .icon{font-size:24px}.setup{font-size:11px}.controls{gap:6px}.controls button,.controls select{font-size:12px;padding:8px}.article-body section{margin-top:42px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .demo .motion{display:none}.js .demo .static-story{display:block}.js .demo .mode{display:none}}
+@media print{.index,.mobile-index,.controls,.mode,.motion{display:none!important}.static-story{display:block!important}.shell{display:block;padding:0}body{font-size:12pt}}
+</style><style id="blog-navigation-footer-style">
+.blog-masthead{max-width:1120px;margin:0 auto;padding:24px 30px;border-bottom:1px solid #30302e;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#eceae4}
+@media(max-width:740px){.blog-masthead{padding:20px}}
+@media print{.blog-masthead{display:none!important}}
+
+.blog-discovery{margin-top:80px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.blog-discovery .discovery-prompt{margin:0 0 10px;padding:0;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a{display:inline;padding:0;border:0;color:#eceae4;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-discovery .discovery-more{font-size:14px;font-weight:500}
+.blog-discovery .discovery-follow{margin:22px 0 0;padding:0;font:400 12px/1.9 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a:hover,.blog-standard-footer a:hover{color:#fff;text-decoration-color:#fff}
+.blog-discovery a:focus-visible,.blog-standard-footer a:focus-visible{outline:2px solid #eceae4;outline-offset:4px}
+footer.blog-standard-footer{display:block;max-width:none;margin:48px 0 0;padding:26px 0 0;border-top:1px solid #41453e;font:15px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eceae4}
+.blog-standard-footer .blog-reader-links{margin:0;font:inherit;color:inherit}
+.blog-standard-footer .blog-reader-links p{margin:0 0 12px;font:inherit}
+.blog-standard-footer a{color:inherit;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-standard-footer .blog-reader-links .github-support{margin-top:23px;font-size:12px;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #262824;margin-top:27px;padding:18px 0 28px;font-size:11px;line-height:1.6;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta a{white-space:nowrap;text-decoration:none}
+.blog-standard-footer .blog-footer-meta a:hover{text-decoration:underline}
+.article-scope-note{font:12px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a5a29c;margin-top:28px}
+@media print{.blog-discovery,footer.blog-standard-footer{display:none!important}}
+</style></head>
+<body id="top" data-slug="agentic-sdlc-learning-loop"><header class="blog-masthead">Deepali Shinde · AI Engineering</header><a class="skip" href="#article">Skip to article</a>
+<main class="shell"><aside class="index"><nav aria-label="Article contents"><strong>In this article</strong><a href="#foundation">Start from architecture</a><a href="#retain">Keep three records</a><a href="#scope">Avoid overfitting</a><a href="#signals">Attention or watch?</a><a href="#next">Improve the next task</a></nav><div class="blog-discovery">
+<p class="discovery-prompt">Enjoying this article?</p>
+<a class="discovery-more" href="https://deepalis0.github.io/">Explore more blogs <span aria-hidden="true">→</span></a>
+<p class="discovery-follow">Follow my work on<br><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+</div></aside>
+<article id="article"><header><p class="series">Series: AI Engineering in Practice · Agentic SDLC, Part 3 of 3</p><h1>Agentic SDLC: Make Every Fix Improve the Next Investigation</h1><p class="subtitle">Keep the evidence and the scoped lesson, so the next task starts better informed.</p><p class="byline">By Deepali Shinde · 4–5 minute read · Animation optional</p></header>
+
+<div class="article-introduction">
+<p class="lead">An engineer fixes a bug with a coding agent, an AI assistant that inspects code and uses development tools. If the investigation stays in chat, the next agent may repeat it.</p>
+<p>A shared playbook keeps task procedures called <strong>skills</strong>, module-specific review checks, and issue records with known causes and outcomes.</p>
+<p>An agentic software development lifecycle (SDLC) uses this playbook across features, design, implementation, review, testing and bug investigation. Each task loads relevant reviewed records: stored engineering knowledge, not model retraining.</p>
+<p>Consider a fictional voice-call bug: the connection ends before the caller hears the full farewell. What should a verified repair teach the next review? Follow the lesson through the diagram, or choose the watch branch when the cause remains uncertain.</p>
+</div>
+<figure aria-labelledby="loop-caption"><div class="demo" id="learning-loop">
+<p class="setup"><b>Architecture → local playbook → full-experience bug bash → share</b></p>
+<div class="motion"><div class="branch" aria-label="Illustrative investigation outcome"><button type="button" data-branch="fix" aria-pressed="true">Verified fix</button><button type="button" data-branch="watch" aria-pressed="false">Watch pattern</button></div>
+<div class="map" aria-label="Signals feed investigation and engineering review; reviewed records guide the next task">
+<svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M13 21H87 M87 21L13 77H87 M50 77L87 21"/><path class="watch-wire" d="M13 77V21"/><polyline id="traveled" points=""/></svg>
+<div class="node" data-node="signal"><span class="icon" aria-hidden="true">⌁</span><strong>Signal</strong><small>Clipped farewell</small></div>
+<div class="node" data-node="investigate"><span class="icon" aria-hidden="true">⌕</span><strong>Investigate</strong><small>Evidence needed</small></div>
+<div class="node" data-node="engineer"><span class="icon" aria-hidden="true">◇</span><strong>Engineer</strong><small>Decision pending</small></div>
+<div class="node" data-node="record"><span class="icon" aria-hidden="true">▤</span><strong>Issue history</strong><small>Open</small></div>
+<div class="node" data-node="guide"><span class="icon" aria-hidden="true">☑</span><strong>Guidance</strong><small>Unchanged</small></div>
+<div class="node" data-node="next"><span class="icon" aria-hidden="true">↗</span><strong>Next task</strong><small>Existing context</small></div>
+<span class="packet" aria-hidden="true"></span></div>
+<p class="status" role="status" aria-live="off">Paused · 1 / 9</p>
+<div class="controls"><button type="button" class="play" aria-pressed="false">Play</button><button type="button" class="replay">Replay</button><button type="button" class="prev" aria-label="Previous step">← Step</button><button type="button" class="next" aria-label="Next step">Step →</button><label>Speed <select class="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+<label class="scrub-label">Progress<input class="scrub" type="range" min="0" max="8" value="0" step="0.01"></label>
+<p class="legend">Slate: records · gold: agent · rose: engineer · teal: reviewed guidance</p></div>
+<div class="static-story"><p><strong>Fix:</strong> signal → evidence → engineer-approved repair → tested, verified, Done → proposed guidance → review → next task.</p><p><strong>Watch:</strong> uncertain signal → engineer decision → history with revisit condition → new evidence. Guidance stays unchanged.</p></div>
+<button type="button" class="mode" aria-expanded="false">Read static sequence</button>
+</div><figcaption id="loop-caption">Illustrative sequence. Follow the evidence into stored knowledge; switch branches to see why watching must not create a permanent rule.</figcaption></figure><div class="mobile-index"><nav aria-label="Article contents on small screens"><strong>In this article</strong><a href="#foundation">Start from architecture</a><a href="#retain">Keep three records</a><a href="#scope">Avoid overfitting</a><a href="#signals">Attention or watch?</a><a href="#next">Improve the next task</a></nav><div class="blog-discovery">
+<p class="discovery-prompt">Enjoying this article?</p>
+<a class="discovery-more" href="https://deepalis0.github.io/">Explore more blogs <span aria-hidden="true">→</span></a>
+<p class="discovery-follow">Follow my work on<br><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+</div></div>
+<div class="article-body">
+<section aria-labelledby="foundation"><h2 id="foundation">Start with a shared architectural baseline</h2>
+<p>Start with saved procedures, issue categories and review checklists derived locally from the architecture. A lead tests them through at least one bug bash across the whole experience, using end-to-end tests or colleagues trying the product, then refines and shares them.</p>
+<p>In my voice workflow, feature and bug skills read the same Markdown issue record beside the code, loading the owning category’s design and fix history.</p></section>
+<section aria-labelledby="retain"><h2 id="retain">Turn the verified cause into three useful records</h2>
+<p>The evidence shows a normal closing ended the connection while farewell audio was still playing. The engineer approves a fix that waits for the relevant playback boundary. Testing also exercises interruption and already-completed playback.</p>
+<p><strong>The issue becomes Done only when an engineer explicitly confirms that it has been tested and verified.</strong> A merge does not establish what callers heard.</p>
+<p>The coding agent then proposes three connected updates:</p>
+<ul><li><strong>Issue history:</strong> record the supported cause, affected version, attempted fix and verification result. Keep uncertain claims distinguishable from findings.</li>
+<li><strong>Review checklist:</strong> replace “check end-call behavior” with “normal closing waits until farewell playback completes.” Record what to check, why it matters and where the implementing code lives.</li>
+<li><strong>Investigation skill:</strong> preserve the procedure for comparing playback events with the actual connection ending.</li></ul>
+<p>Engineers review the updates. The review skill directs the assistant to read full changed files: a prompt saying “finish the goodbye” does not prove the code waits for playback. Call-specific evidence stays outside shared guidance.</p></section>
+<section aria-labelledby="scope"><h2 id="scope">Keep the constraint, not the accidental detail</h2>
+<p>“Always wait before every action” overfits this incident. The rule concerns normal closing; interruption and immediate termination need their own design checks.</p>
+<p>Interruption must still work; completed playback must not trigger another wait. When architecture changes, the design-documentation skill checks which skills and review checks need revision. Mark replaced guidance <strong>superseded</strong> and link its replacement, while retaining the incident history.</p>
+<p>Each skill carries a maintenance rule: repair failed commands, changed formats or incorrect instructions in the same pull request, with a dated line. Ground corrections in execution evidence, documentation and engineer feedback. Shared references keep procedures aligned without rewriting every skill.</p></section>
+<section aria-labelledby="signals"><h2 id="signals">Let the next signal change what needs attention</h2>
+<p>An uncertain signal belongs in a watch record with an owner and revisit condition; shared guidance stays unchanged. Evidence from the next farewell interruption might justify a repair or explain why no change is needed.</p>
+<p>A Slack report or analytics trigger can start that investigation. Observability events, logs and measurements describe product behavior; they do not establish a diagnosis.</p>
+<p>More interruptions may indicate a defect, unclear cues or a desire to continue. Compare rates against usage, version and observation window; deduplicate reports.</p><p>Keep history, status and current attention separate. A recurring issue can remain open while its latest fix awaits verification. “Watching” describes the current response, not resolution.</p>
+<ul><li><strong>Needs attention:</strong> a confirmed defect or supported architectural weakness. A definite defect need not wait for recurrence.</li>
+<li><strong>Being watched:</strong> an uncertain pattern with an owner, a reason for waiting and a concrete revisit condition.</li>
+<li><strong>Emerging behavior:</strong> changed retries, interruptions or abandonment that raise a design question.</li></ul>
+<p>My voice workflow included Slack-triggered triage. Broader reviews and sighting counts were manual. Analytics-triggered intake is a proposed extension, not an already-running every-call repair system.</p></section>
+<section aria-labelledby="next"><h2 id="next">Make each fix useful to the next task</h2>
+<p>In this self-healing loop, agents propose repairs and guidance; engineers approve changes and confirm verification. Later tasks check guidance against current evidence.</p>
+<p>Start with one verified fix. Keep its cause in the issue record, its scoped constraint in review, and its corrected procedure in the skill. On the next feature or fix, have the agent read those records and explain whether the constraint applies before proposing a patch.</p><p>Need the starting setup? <a href="agentic-sdlc-engineering-value.html">Build the local playbook in Part 1.</a> Need the investigation itself? <a href="agentic-sdlc-from-report-to-verified-fix.html">Follow a report to verified repair in Part 2.</a></p></section></div><footer class="blog-standard-footer" aria-label="Explore more and follow">
+<div class="blog-reader-links">
+<p><strong><a href="https://deepalis0.github.io/">Keep exploring and learning AI engineering <span aria-hidden="true">→</span></a></strong></p>
+<p>For practical insights on transitioning into AI engineering and building AI products, follow me on <a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+<p class="github-support">Enjoyed this article? <a href="https://github.com/deepalis0/deepalis0.github.io">Support these explainers with a star on GitHub</a>, or share it with someone who might find it useful.</p>
+</div>
+<div class="blog-footer-meta"><span>Deepali Shinde · AI Engineering</span><a href="#top">Back to top ↑</a></div>
+</footer>
+</article></main>
+<script>
+(()=>{"use strict";
+const d=document.getElementById("learning-loop");if(!d)return;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const positions={signal:[13,21],investigate:[50,21],engineer:[87,21],record:[13,77],guide:[50,77],next:[87,77]};
+const baseline={signal:"Clipped farewell",investigate:"Evidence needed",engineer:"Decision pending",record:"Open",guide:"Unchanged",next:"Existing context"};
+const scenes={
+fix:[
+["signal",{},"Report received"],
+["investigate",{investigate:"End before playback"},"Evidence supports cause"],
+["engineer",{engineer:"Approve repair"},"Scope the repair"],
+["record",{engineer:"Tested + verified",record:"Done · verified"},"Engineer confirms outcome"],
+["guide",{guide:"Proposed check"},"Agent proposes scoped guidance"],
+["engineer",{engineer:"Review scope"},"Check neighboring cases"],
+["guide",{guide:"Normal close: playback complete"},"Reviewed constraint retained"],
+["next",{next:"Check interruption"},"Next task reads the check"],
+["next",{next:"Recheck evidence"},"Apply scope to current design"]
+],
+watch:[
+["signal",{signal:"More interruptions"},"Pattern reported"],
+["investigate",{investigate:"Cause uncertain"},"Evidence incomplete"],
+["engineer",{engineer:"Watch · owner set"},"Record why effort waits"],
+["record",{record:"Watching · revisit"},"Keep a revisit condition"],
+["signal",{signal:"Next matching event"},"Request relevant evidence"],
+["investigate",{investigate:"Reassess pattern",next:"No new rule"},"New signal reopens investigation"]
+]};
+let branch="fix",p=0,running=false,last=0,raf=0;
+const scrub=d.querySelector(".scrub"),play=d.querySelector(".play"),status=d.querySelector(".status"),packet=d.querySelector(".packet");
+function draw(){
+ const steps=scenes[branch],i=Math.min(steps.length-1,Math.floor(p)),f=p-i,values={...baseline};
+ for(let k=0;k<=i;k++)Object.assign(values,steps[k][1]);
+ for(const n of d.querySelectorAll("[data-node]")){n.querySelector("small").textContent=values[n.dataset.node];n.classList.toggle("active",n.dataset.node===steps[i][0]);}
+ const a=positions[steps[i][0]],b=positions[steps[Math.min(i+1,steps.length-1)][0]];
+ packet.style.left=(a[0]+(b[0]-a[0])*f)+"%";packet.style.top=(a[1]+(b[1]-a[1])*f)+"%";
+ d.querySelector("#traveled").setAttribute("points",steps.slice(0,i+1).map(s=>positions[s[0]].join(",")).join(" "));
+ scrub.max=steps.length-1;scrub.value=p;play.textContent=running?"Pause":"Play";play.setAttribute("aria-pressed",String(running));
+ d.querySelector(".prev").disabled=p<=0;d.querySelector(".next").disabled=p>=steps.length-1;
+ status.textContent=(running?"Playing":"Paused")+" · "+(i+1)+" / "+steps.length+" · "+steps[i][2];
+}
+function stop(){running=false;cancelAnimationFrame(raf);last=0;draw();}
+function tick(t){if(!running)return;if(!last)last=t;p=Math.min(scenes[branch].length-1,p+(t-last)/1800*Number(d.querySelector(".speed").value));last=t;if(p===scenes[branch].length-1)running=false;draw();if(running)raf=requestAnimationFrame(tick);}
+play.addEventListener("click",()=>{if(running){stop();return;}if(p>=scenes[branch].length-1)p=0;running=true;last=0;draw();raf=requestAnimationFrame(tick);});
+d.querySelector(".replay").addEventListener("click",()=>{stop();p=0;draw();});
+d.querySelector(".prev").addEventListener("click",()=>{stop();p=Math.max(0,Math.ceil(p)-1);draw();});
+d.querySelector(".next").addEventListener("click",()=>{stop();p=Math.min(scenes[branch].length-1,Math.floor(p)+1);draw();});
+scrub.addEventListener("input",()=>{const requested=Number(scrub.value);stop();p=requested;draw();});
+for(const button of d.querySelectorAll("[data-branch]"))button.addEventListener("click",()=>{stop();branch=button.dataset.branch;p=0;d.querySelectorAll("[data-branch]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));draw();});
+d.querySelector(".mode").addEventListener("click",e=>{stop();const isStatic=d.classList.toggle("static");e.currentTarget.textContent=isStatic?"Show animation":"Read static sequence";e.currentTarget.setAttribute("aria-expanded",String(isStatic));});
+reduced.addEventListener("change",stop);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});
+draw();document.documentElement.classList.add("js");
+})();</script></body></html>

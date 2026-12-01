@@ -15,4 +15,12 @@ For engineers who want to understand how conversational voice agents work and st
 
 - [How Voice AI Agents Work: An Architecture Guide for Software Engineers](https://deepalis0.github.io/series/voice-ai-engineering/how-voice-ai-agents-work.html)
 
+## AI Engineering in Practice
+
+Follow a three-part Agentic SDLC series from building a local playbook, through verifying a bug fix, to using what you learned in the next investigation.
+
+1. [Agentic SDLC: Get More Engineering Value from Your AI Tokens](https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-engineering-value.html)
+2. [Agentic SDLC: Take a Bug From Report to Verified Fix](https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-from-report-to-verified-fix.html)
+3. [Agentic SDLC: Make Every Fix Improve the Next Investigation](https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-learning-loop.html)
+
 Follow along on [LinkedIn](https://www.linkedin.com/in/deepali-deelip-shinde/) and [X](https://x.com/Deepali_Shinde_).
