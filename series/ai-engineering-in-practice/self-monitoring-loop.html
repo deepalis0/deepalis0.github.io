@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to build a self-monitoring loop for an AI agent</title>
+<meta name="description" content="Turn known AI agent bugs into tested Python detectors. Collect evidence, investigate flags with a feedback agent and verify fixes on later requests.">
+<meta name="author" content="Deepali Shinde">
+<meta name="series_id" content="series-4">
+<meta name="series_title" content="AI Engineering in Practice">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--data:#b5c8d5;--model:#edcf80;--app:#72d5ca;--person:#e8a6b9}
+body{margin:0;background:#000;color:#eceae4;font:18px/1.66 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-decoration-color:#878780;text-underline-offset:.19em}
+a:hover{color:white;text-decoration-color:#fff}
+:focus-visible{outline:2px solid var(--app);outline-offset:3px}
+article{max-width:1120px;margin:42px auto 80px;padding:0 30px;display:grid;grid-template-columns:22% minmax(0,720px);column-gap:6%;align-items:start}
+article>header,.prose,article>footer,article>details{grid-column:2;min-width:0}
+nav{grid-row:1 / span 4;grid-column:1;position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto;scrollbar-width:thin;padding:4px 5px 12px;font:15px/1.5 system-ui;color:#c0c0b9}
+nav>a{display:block;text-decoration:none;padding:.5em 0}
+nav>a:hover,nav>a:focus-visible{text-decoration:underline}
+nav b,.meta,.by{display:block;font-size:13px;letter-spacing:.02em;color:#b8b7b0}
+nav b{margin-bottom:14px;font-weight:500}
+h1,h2,h3{line-height:1.17;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.1rem);margin:18px 0}
+h2{font-size:clamp(1.55rem,3.1vw,2.05rem);margin:2em 0 .6em;scroll-margin-top:25px}
+h3{font-size:1.2em;margin:1.8em 0 .55em}
+p{margin:.85em 0}
+strong,h1,h2,h3{font-weight:620}
+.dek{font-size:1.1em;line-height:1.48;color:#d2d0c9}
+ul,ol{padding-inline-start:1.3em}
+li+li{margin-top:.7em}
+figure{margin:25px 0}
+#scene,.panel{border:1px solid #363b38;background:#101110;border-radius:14px;padding:20px}
+#scene{margin-bottom:8px;font:15px/1.5 system-ui}
+.flex{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.bar{justify-content:space-between}
+#scene small,.panel figcaption,.fine{color:#bfC5c2;font:14px/1.55 system-ui}
+#scene svg{display:block;margin:14px auto 6px;width:100%;max-width:410px;height:auto}
+#scene text{font:17px system-ui;font-weight:520;fill:currentColor;text-anchor:middle}
+#scene .key{justify-content:space-evenly;font-weight:550}
+#scene #result{font-size:19px;font-weight:650}
+#scene .key span{white-space:nowrap}
+.agent{color:var(--model)}
+.app{color:var(--app)}
+.data{color:var(--data)}
+.person{color:var(--person)}
+.comparison{text-align:center;font:16px/1.45 system-ui}
+.comparison .events{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.comparison .events span{border:1.5px solid currentColor;border-radius:7px;min-width:70px;padding:0 8px 5px;font-weight:600}
+.comparison .events span::before{content:"";display:block;height:10px;border-bottom:1.5px solid currentColor;margin:0 -8px 4px;background:#26343c;border-radius:6px 6px 0 0}
+.comparison .fork{display:block;width:50%;height:34px;margin:6px auto}
+.comparison .observers{display:grid;grid-template-columns:1fr 1fr}
+.comparison .observers div{padding:0 5px}
+.comparison .observers svg{display:block;width:48px;height:48px;margin:0 auto 5px}
+.comparison .observers strong{display:block;margin-bottom:4px}
+.comparison figcaption{border:0;border-top:1px solid #353b3a;margin-top:20px;padding:12px 0 0}
+#status{font-weight:530;text-align:center;margin:6px auto;min-height:4.5em;max-width:48ch;align-content:center}
+#counter{font-variant-numeric:tabular-nums;white-space:nowrap;color:#ccc}
+button,select{background:#191c1b;color:#eceae4;border:1px solid #555b57;border-radius:7px;padding:8px 11px;min-height:42px;cursor:pointer;font:inherit;max-width:100%}
+button:disabled{opacity:.55;cursor:default}
+button:hover:enabled,select:hover{border-color:#ddd}
+#play{background:var(--app);color:#0b201e;min-width:72px;font-weight:650}
+#scrub{flex:1;min-width:80px;accent-color:var(--app);cursor:pointer;height:30px}
+#scene figcaption{border-top:1px solid #393d39;padding-top:14px;margin-top:18px}
+#scene small{display:block;margin-top:6px}
+code{font:.93em ui-monospace,monospace;color:#c1ddd7}
+pre{font:15px/1.68 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 0}
+pre code{font:inherit;color:#e6e7df}
+.prose details{margin:1.55em 0;font-size:.94em}
+.prose summary{cursor:pointer;color:var(--app);font-weight:550}
+blockquote{margin:1em 0;padding:0 1em;border-left:3px solid var(--model);color:#dddcd5}
+@media(max-width:470px){.panel pre{white-space:pre;overflow-x:auto;padding-bottom:.5em}}
+.panel figcaption{padding-bottom:11px;border-bottom:1px solid #353b3a}
+table{width:100%;border-collapse:collapse;font-size:.93em;text-align:left;margin:1.4em 0}
+caption{text-align:left;font-size:.9em;color:#c6c9c7;margin-bottom:7px}
+th,td{padding:.72em .5em .72em 0;border-bottom:1px solid #333;vertical-align:top}
+th{color:var(--data);font-weight:600}
+tbody th{width:30%}
+@media(max-width:880px){
+article{display:block;margin:26px auto;padding:0 21px 60px;max-width:760px}
+nav{position:static;max-height:none;margin:22px 0 28px;overflow:visible;border-block:1px solid #333;padding:22px 0}
+body{font-size:17px}
+}
+@media(max-width:500px){
+article{padding-inline:17px}
+#scene,.panel{padding:13px;margin-inline:-5px}
+pre{font-size:14px}
+button,select{padding:7px 9px;font-size:14px}
+#scene{font-size:14px}
+#status{min-height:6em}
+.flex{gap:6px}
+}
+@media print{nav,.controls{display:none}article{display:block}body{font-size:12pt}}
+</style>
+<style id="blog-navigation-footer-style">
+.blog-masthead{max-width:1120px;margin:0 auto;padding:24px 30px;border-bottom:1px solid #30302e;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#eceae4}
+@media(max-width:740px){.blog-masthead{padding:20px}}
+@media print{.blog-masthead{display:none!important}}
+
+.blog-discovery{margin-top:80px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.blog-discovery .discovery-prompt{margin:0 0 10px;padding:0;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a{display:inline;padding:0;border:0;color:#eceae4;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-discovery .discovery-more{font-size:14px;font-weight:500}
+.blog-discovery .discovery-follow{margin:22px 0 0;padding:0;font:400 12px/1.9 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a:hover,.blog-standard-footer a:hover{color:#fff;text-decoration-color:#fff}
+.blog-discovery a:focus-visible,.blog-standard-footer a:focus-visible{outline:2px solid #eceae4;outline-offset:4px}
+footer.blog-standard-footer{display:block;max-width:none;margin:48px 0 0;padding:26px 0 0;border-top:1px solid #41453e;font:15px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eceae4}
+.blog-standard-footer .blog-reader-links{margin:0;font:inherit;color:inherit}
+.blog-standard-footer .blog-reader-links p{margin:0 0 12px;font:inherit}
+.blog-standard-footer a{color:inherit;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-standard-footer .blog-reader-links .github-support{margin-top:23px;font-size:12px;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #262824;margin-top:27px;padding:18px 0 28px;font-size:11px;line-height:1.6;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta a{white-space:nowrap;text-decoration:none}
+.blog-standard-footer .blog-footer-meta a:hover{text-decoration:underline}
+.article-scope-note{font:12px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a5a29c;margin-top:28px}
+@media print{.blog-discovery,footer.blog-standard-footer{display:none!important}}
+</style>
+
+  <link rel="canonical" href="https://deepalis0.github.io/series/ai-engineering-in-practice/self-monitoring-loop.html">
+  <meta property="og:url" content="https://deepalis0.github.io/series/ai-engineering-in-practice/self-monitoring-loop.html">
+</head>
+<body id="top">
+<header class="blog-masthead">Deepali Shinde · AI Engineering</header>
+<main><article>
+<header>
+<span class="meta">Series: <a href="https://deepalis0.github.io/#practice">AI Engineering in Practice</a></span>
+<h1>How to build a self-monitoring loop for an AI agent</h1>
+<p class="dek">If you still have to double-check everything your AI agents do, how much time did you save?</p>
+<span class="by">By Deepali Shinde</span>
+<figure id="scene" aria-labelledby="example">
+<div class="flex key" id="example"><span class="app">System</span><span class="agent">Feedback agent</span><span class="person">Engineer</span></div>
+<svg viewBox="0 0 360 360" role="img" aria-labelledby="loop-title loop-desc">
+<title id="loop-title">How a monitoring alert leads to a verified fix</title>
+<desc id="loop-desc">A script scans requests. A feedback agent investigates the evidence and tests a proposed fix. An engineer approves the change before release and verifies later behavior. The next scan uses the updated issue history.</desc>
+<defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#b5c8d5" d="M0 0L6 3L0 6Z"/></marker></defs>
+<g stroke="#b5c8d5" fill="none" stroke-width="2" marker-end="url(#tip)">
+<path id="arc0" d="M208.93,69.73 A114 114 0 0 1 258.04,96.9"/>
+<path id="arc1" d="M289.96,149.92 A114 114 0 0 1 290.99,206.03"/>
+<path id="arc2" d="M261.03,260.19 A114 114 0 0 1 212.95,289.13"/>
+<path id="arc3" d="M151.07,290.27 A114 114 0 0 1 101.96,263.1"/>
+<path id="arc4" d="M70.04,210.08 A114 114 0 0 1 69.01,153.97"/>
+<path id="arc5" d="M98.97,99.81 A114 114 0 0 1 147.05,70.87"/>
+</g>
+<g class="app"><text x="180" y="23">Scan requests</text><g transform="translate(180 66)"><circle r="23" stroke="currentColor" stroke-width="1.6" fill="#151918"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-13 0h7l4-10 5 20 4-10h6"/></g></g></g>
+<g class="agent"><text x="292" y="80">Investigate</text><g transform="translate(278.73 123)"><circle r="23" stroke="currentColor" stroke-width="1.6" fill="#151918"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="-3" cy="-3" r="8"/><path d="M3 3l8 8"/></g></g></g>
+<g class="agent"><text x="292" y="294">Test fix</text><g transform="translate(278.73 237)"><circle r="23" stroke="currentColor" stroke-width="1.6" fill="#151918"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-4-11h8M-2-11v8l-8 13h20L2-3v-8M-6 4h12"/></g></g></g>
+<g class="person"><text x="180" y="351">Approve change</text><g transform="translate(180 294)"><circle r="23" stroke="currentColor" stroke-width="1.6" fill="#151918"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-10 0l7 7L11-7"/></g></g></g>
+<g class="app"><text x="68" y="294">Release</text><g transform="translate(81.27 237)"><circle r="23" stroke="currentColor" stroke-width="1.6" fill="#151918"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 5v-16M-7-4l7-7 7 7M-11 5v6h22V5"/></g></g></g>
+<g class="person"><text x="68" y="80">Verify fix</text><g transform="translate(81.27 123)"><circle r="23" stroke="currentColor" stroke-width="1.6" fill="#151918"/><g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="-10" y="-11" width="20" height="22" rx="3"/><path d="M-6 0l4 4 8-8"/></g></g></g>
+<circle id="focusRing" cx="180" cy="66" r="28" fill="none" stroke="#72d5ca" stroke-width="3"/>
+<circle id="packet" cx="180" cy="66" r="5.5" fill="#eceae4" visibility="hidden"/>
+<text id="actor" class="app" x="180" y="171">System</text>
+<text id="result" x="180" y="197">One flag</text>
+</svg>
+<div id="status" role="status" aria-atomic="true">A script finds two calendar events for one meeting request.</div>
+<div class="controls">
+<div class="flex"><input id="scrub" aria-label="Step through the monitoring loop" type="range" min="0" max="6" step=".01" value="0"><span id="counter">1 / 7</span></div>
+<div class="flex"><button id="play">Play</button><button id="prev">Back</button><button id="next">Next</button><button id="replay">Replay</button><label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+</div>
+<figcaption>Follow a suspected bug clockwise. What would you need to see after release to call the fix verified?
+<small>Illustrative sequence. Use Back and Next to inspect each handoff.</small></figcaption>
+</figure>
+</header>
+<nav aria-label="Contents">
+<b>In this guide</b>
+<a href="#signals">From a clue to a detector</a>
+<a href="#detector">Write and test a detector</a>
+<a href="#run">Run the checks</a>
+<a href="#files">Save three files</a>
+<a href="#triage">Investigate each flag</a>
+<a href="#catalog">Classify confirmed issues</a>
+<a href="#verify">Verify a fix</a>
+<a href="#library">Grow the detector library</a>
+<div class="blog-discovery">
+<p class="discovery-prompt">Enjoying this article?</p>
+<a class="discovery-more" href="https://deepalis0.github.io/">Explore more blogs <span aria-hidden="true">→</span></a>
+<p class="discovery-follow">Follow my work on<br><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+</div>
+</nav>
+<div class="prose">
+<p>Say a customer asks your AI assistant to book one meeting. By the time the assistant says “Booked,” the calendar has saved two events for that one request. <strong>Both writes succeeded, so an alert for failed writes stays quiet.</strong></p>
+<p>How would you catch the duplicate before the customer reports it?</p>
+<p>That’s where <strong>self-monitoring</strong> helps. A script runs on a schedule and counts how many events the calendar saved for each request to book one meeting. If it finds more than one, it sends the evidence to a separate coding agent, the <a href="#triage">feedback agent</a>.</p>
+<p>That agent investigates and can propose and test a fix. You decide whether to ship it and check what happens on later bookings.</p>
+<p>A log entry, an alert or a customer report can start an investigation. In my series on the <a href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-engineering-value.html">agentic software development lifecycle (SDLC)</a>, I showed how a coding agent can <a href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-from-report-to-verified-fix.html#evidence">reconstruct what happened after someone reported a bug</a>. Here the script gathers the evidence and starts that same investigation, even if nobody files a report.</p>
+<h2 id="signals">How did the customer spot the bug?</h2>
+<p>Imagine opening your calendar and thinking, “Why is this meeting on here twice? I only asked for one.” You might just delete the extra one and move on. I’ll use this fictional assistant and sample records throughout the walkthrough.</p>
+<p>Start with what you noticed. You compared what you asked for with what showed up on your calendar. How would you get a script to make that same comparison?</p>
+<p>Suppose the logs show two attempts to book the meeting. The calendar saved the first event, but its reply never reached the assistant. The assistant tried again.</p>
+<p>Would you flag every request with two attempts? A retry could return the event that already exists. In that case, the user would see exactly one meeting.</p>
+<p>Each saved event has its own ID. Since the assistant never got the first reply, look at the calendar’s saved history. Which event ID did the calendar record for each attempt?</p>
+<figure class="panel">
+<figcaption>One request for a single meeting, two possible outcomes</figcaption>
+<pre><code>                 First try   Retry
+<span class="app">Same event</span>       E7          E7
+<span class="agent">Two events</span>       E7          E8</code></pre>
+</figure>
+<p>To make that comparison possible, give the request a unique ID before the first attempt and carry it through every retry. Have the calendar record the request ID and the event ID for each attempt. Keep that history even if somebody deletes the extra event.</p>
+<p>Now you can write a <strong>detector</strong>, a small check that looks for one suspicious pattern. For a request to book one meeting, count the distinct event IDs the calendar saved for that request. Flag it if you find more than one.</p>
+<figure class="panel comparison">
+<strong>One request for one meeting</strong>
+<div class="events data" role="group" aria-label="Saved calendar events"><span>E7</span><span>E8</span></div>
+<svg class="fork data" aria-hidden="true" viewBox="0 0 200 34" preserveAspectRatio="none" fill="none">
+<path d="M100 0V16M1 34V22Q1 16 7 16H193Q199 16 199 22V34" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+</svg>
+<div class="observers">
+<div>
+<svg class="person" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+<circle cx="19" cy="14" r="9"/><path d="M4 42v-3a15 15 0 0 1 18-15"/><circle cx="32" cy="30" r="9"/><path d="m39 37 6 6"/>
+</svg>
+<strong class="person">Customer</strong>“I see two meetings.”
+</div>
+<div>
+<svg class="app" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<rect x="3" y="6" width="42" height="36" rx="5"/><path d="M3 15h42M9 10.5h1M15 10.5h1M16 23l-6 5 6 5m16-10 6 5-6 5m-6-12-4 14"/>
+</svg>
+<strong class="app">Detector</strong>2 distinct event IDs → flag
+</div>
+</div>
+<figcaption>The customer sees two entries. The detector finds E7 and E8 under one request ID. The feedback agent still needs to find out why.</figcaption>
+</figure>
+<p>This check assumes one request for one meeting on one calendar. Exclude recurring meetings and requests for several events. If you can’t tie a saved event to its request, matching on the meeting title and time would be a guess. Fix the missing link first.</p>
+<h2 id="detector">Write and test your first detector</h2>
+<p>Here’s a small Python 3 function. Give it the event IDs you found for one eligible request and a Boolean telling it whether you retrieved the full history. Use nonempty strings for IDs and <code>None</code> for a missing ID. A <a href="https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset">Python set</a> counts repeated copies of the same ID once.</p>
+<figure class="panel">
+<figcaption>Flag a request that created more than one calendar event</figcaption>
+<pre><code><span class="app">def</span> check_meeting(ids, complete):
+    ids = list(ids)
+    known = {x for x in ids if x}
+    <span class="app">if</span> len(known) &gt; 1:
+        return "flag"
+    <span class="app">if</span> not complete or not all(ids):
+        return "unknown"
+    <span class="app">if</span> not known:
+        return "no event"
+    return "one event"</code></pre>
+</figure>
+<p>Why check for two IDs first? Even a partial history can show that two events exist. Finding only one event in a partial history tells you very little. Another page could contain the second one.</p>
+<figure class="panel">
+<figcaption>Run these tests below the function. With <a href="https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement">assertions enabled</a>, a passing run prints nothing.</figcaption>
+<pre><code>cases = [
+    (["E7", "E8"], True, "flag"),
+    (["E7", "E7"], True, "one event"),
+    (["E7"], False, "unknown"),
+    (["E7", None], True, "unknown"),
+    (["E7", "E8"], False, "flag"),
+    ([], True, "no event"),
+]
+
+<span class="app">for</span> ids, full, expected in cases:
+    result = check_meeting(ids, full)
+    <span class="app">assert</span> result == expected</code></pre>
+</figure>
+<p>These tests check the detector itself. Next, run the whole process on a past failure and a healthy retry where you already know what happened. If the function passes these tests but the real duplicate slips through, check how you collected and grouped the events.</p>
+<p>Try one more case with two separate requests for meetings with identical titles. Each request should return <code>one event</code>. That catches a mistake the function can’t see on its own, combining records that belong to different requests.</p>
+<details class="panel">
+<summary>Another detector to try · Was a reminder sent after cancellation?</summary>
+<p>Suppose “sent” means the app committed a reminder to its outgoing queue. Compare the cancellation and the queue entry for the same booking in the order they took effect. Flag a send after cancellation. A reminder queued first can still arrive later. If you can’t establish the order, return <code>unknown</code>.</p>
+<p>Try cancelling while the sender is deciding. One way to prevent a race is to keep both records in the same database. Have cancellation and sending <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS">lock the same booking row</a>. The sender rechecks the current status under that lock and commits its decision to skip or queue the reminder before releasing the lock. If cancellation committed first, verify that the queue stayed empty for that reminder.</p>
+</details>
+<h2 id="run">Run the checks on a schedule</h2>
+<p>When I tried to collect too many log entries in one query, some results got cut off. For the calendar example, I’d split the work into two passes. First find the requests. Then retrieve the details for each one.</p>
+<ol>
+<li><strong>List the requests in a time window.</strong> For a first run, try yesterday’s requests in a test environment. Start from the assistant’s request register so you include requests that never created an event. Follow every page of results, count each request ID once and compare with the source total. If a limit cuts off the list, try smaller windows and report any remaining gaps.</li>
+<li><strong>Reconstruct each request.</strong> Look up the attempts and the calendar’s saved events by request ID, even if a retry fell outside the window. Record the software version that handled each attempt. Keep requests with retries still pending on a list to revisit.</li>
+</ol>
+<p>For each finished request, select the checks that apply and pass them the evidence. Set <code>complete</code> to true only when you can account for all attempts and the calendar history through the last attempt. If the source is still catching up, mark the evidence incomplete and try again later.</p>
+<p>Keep each result with its request ID. For <code>flag</code>, save the distinct IDs and a link to the evidence for review. For <code>unknown</code>, queue a recheck. Track <code>no event</code> separately. It deserves a different check, which I’ll come back to.</p>
+<p>Once you can repeat that run by hand, schedule the same script. Give it a start and end time so you can rerun a period after repairing a check. Pick up from the last completed window and carry the pending requests forward. A failed run should leave a visible gap until you recover it.</p>
+<h2 id="files">What should the monitoring script save?</h2>
+<p>Imagine getting an alert that says “One possible duplicate.” Which request was it? What did the script see? Did it check every booking? If you have to rerun the scan to answer those questions, you’re doing the work twice.</p>
+<p>I’d have the script save three files per run so you can skim the results and the feedback agent can go straight to the evidence.</p>
+<ul>
+<li><strong>Inventory · <code>requests.csv</code></strong><br>One row for every request you found, including clean, skipped and unfinished ones. Keep its ID, environment, version, outcome and which checks ran. For each retry, record the reason (or <code>unknown</code>) and link to the evidence, even if the request passed every check.</li>
+<li><strong>Evidence · <code>findings.jsonl</code></strong><br>One record per flag. Save the detector name and version, the rule it tested, the observations that triggered it and a reference to the original records. Include the ID of the past issue that inspired the detector.</li>
+<li><strong>Summary · <code>run-report.md</code></strong><br>Show the time window, coverage gaps, counts by environment and software version, and flags grouped by suspected problem. Look up each linked issue so a reviewer can see what happened last time.</li>
+</ul>
+<p>Suppose Tuesday’s scan flags request R4 because the script linked it to two calendar events, E7 and E8. The report points you to an earlier issue, C12, where a retry created a duplicate. Did that happen here too?</p>
+<figure class="panel">
+<figcaption>One illustrative report and the finding behind it</figcaption>
+<pre><code><span class="app">Tuesday · Test environment · v3</span>
+10 single-meeting requests
+ 8 one event
+ 1 unknown, missing history
+ 1 flagged for multiple events
+
+<span class="agent">Finding for request R4</span>
+Check       extra-meeting v1
+Expected    At most one event
+Observed    E7 and E8
+Evidence    Entries 31 and 32
+Issue       C12 · Open, watching</code></pre>
+</figure>
+<p>Count flagged requests separately from flags. One request could trip three detectors. Keep the detailed evidence in a restricted location and give the feedback agent access only to the fields it needs. Keep titles and attendee lists out of the report. If the agent can’t verify what the user asked for, have an authorized person check that part.</p>
+<h2 id="triage">Give the feedback agent a question to investigate</h2>
+<p>Send each finding to the same place you send user reports for investigation. If you’re starting from scratch, give a coding agent the finding, read access to the approved evidence and the rule the product is supposed to follow. Start by reviewing its conclusions yourself.</p>
+<p>Here’s the instruction I’d give it for R4.</p>
+<blockquote>Check that R4 asked for one meeting. Find the records for E7 and E8. Show which attempt created each event and which version handled it. Compare what happened with C12. Explain what you can prove and what you still need to check.</blockquote>
+<p>Save the agent’s verdict and reasoning separately from the script’s original finding. The next action depends on what it found.</p>
+<ul>
+<li><strong>Product bug.</strong> The calendar saved two events for one meeting. Find out why and check whether C12 describes the same cause.</li>
+<li><strong>False alarm.</strong> The request actually asked for two meetings. Correct the rule that selected it for this detector and add that case to the tests.</li>
+<li><strong>Evidence problem.</strong> The script attached another request’s event to R4. Repair the lookup and rerun the check. If the original records are missing, leave the finding undecided and ask for the specific evidence you need.</li>
+</ul>
+<p>If you disagree with a finding, look at how the script and the agent reached it. If the detector counted two attempts instead of two events, change the detector. If the agent saw two different event IDs and assumed a retry caused the duplicate, change its instructions. Ask it to show which attempt created each event.</p>
+<p>Suppose the records for R4 show that the user asked for one meeting. The calendar saved E7 on the first attempt, but its reply never reached the assistant. When the assistant retried with the same request ID, the calendar created E8. That’s the bug described in C12.</p>
+<h2 id="catalog">Group confirmed issues by what needs to change</h2>
+<p>There’s one record I’d keep across runs. Call it <code>issue-guide.md</code>. Organize it into <strong>issue buckets</strong>, groups of problems that share a part of the system responsible for the fix.</p>
+<p>The monitoring report can group flags under “multiple events.” The investigation tells you which bucket the actual problem belongs in.</p>
+<ul>
+<li><strong>Request interpretation.</strong> The assistant mistook two suggested times for two meetings. Check how it interprets alternatives.</li>
+<li><strong>Calendar writes.</strong> The assistant requested one meeting, but the calendar created it again on retry. Check how the calendar recognizes a repeat request.</li>
+</ul>
+<p>Keep each issue under its primary owner and link any other parts that need work. Record the cause, previous attempts to fix it, what worked or failed and how to verify the next change. Leave individual request details in the restricted investigation record.</p>
+<figure class="panel">
+<figcaption>A shared entry after the investigation</figcaption>
+<pre><code><span class="app">C12 · Calendar writes</span>
+Cause      Retry creates a duplicate
+History    Multiple requests
+Status     Open
+Next step  Test a lost reply.</code></pre>
+</figure>
+<p>Now you can update the ticket for C12. Count R4 only once, even if you rerun the check. If an investigation turns up a new cause, open a new ticket and add it to the guide. A single reproducible bug can justify a fix immediately.</p>
+<p>Keep history, status and next steps separate. You might still be watching an issue you fixed last week. Before calling a new flag a regression, check whether the request actually ran on the version with the fix.</p>
+<h2 id="verify">How do you know the fix worked?</h2>
+<p>For C12, the feedback agent could propose a change to how the calendar uses the request ID it already stores. Allow just one saved event per request. If the event still exists, a retry should return it. For example, a table dedicated to single-meeting bookings could enforce a <a href="https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS">unique constraint</a> on a required request ID. If one attempt finds that another already saved the event, it can look up that event by request ID.</p>
+<p>Ask the agent to reproduce the failure in a test environment. Let the calendar save the event, drop its reply and have the assistant retry. Check that the old version creates two events and the proposed fix leaves one. Then send two requests with the same meeting title but different request IDs and make sure both meetings still get created. Test overlapping attempts too.</p>
+<p>What if the user deletes the meeting before the retry arrives? If deleting the event also removes the request ID, the calendar could treat the retry as a new booking. Mark the booking as deleted and keep its row, including the request ID, through the end of the retry window.</p>
+<p>Test that too. Drop the first reply, delete the meeting, then send a delayed retry with the same request ID. Check that the calendar reports the deletion and doesn’t recreate the meeting.</p>
+<p>For an example of how to give a coding agent room to test a fix, see <a href="https://openai.com/index/harness-engineering/">OpenAI’s write-up on harness engineering</a>. Codex could run an isolated copy of the app and inspect its logs and metrics to reproduce bugs and validate fixes.</p>
+
+<p>Before the agent calls the job done, I’d have it ask for a review and show its work.</p>
+<blockquote>Ready for your review. I reproduced the duplicate booking. With the fix, the retry returned the original event. Two separate requests still created two meetings. Please review the change and test results before release.</blockquote>
+<p>You decide whether to ship the fix. Even if you approve it, keep the issue open until you’ve checked what happens after release.</p>
+<p>Now suppose the next report shows 30 successful meeting requests and no duplicates. <strong>How many of those requests retried after a lost reply?</strong> If the answer is zero, the old version could have passed that check too.</p>
+<p>Use <code>requests.csv</code> to find a retry on the new version. Have an engineer follow the evidence link and check what happened after the calendar saved the first event. If all you see is a timeout, the reply might just have arrived late. Look for evidence that the reply was lost, such as a log entry from a service that dropped it.</p>
+<p>Did the retry return the original event ID? Does the calendar’s complete history show that it created just one event for that request? If you’ve confirmed the lost reply and both checks pass, record the verified version and outcome in C12. Keep the issue open if evidence is missing. Send any unexpected result back for investigation.</p>
+<p>Anthropic’s <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">guide to evaluating AI agents</a> explains how repeatable tests and monitoring complement each other. Here the test lets you force a lost reply, while monitoring shows what happened when the released software encountered one.</p>
+<h2 id="library">Grow the detector library from investigations</h2>
+<p>For each new check, register the issue ID, which requests it applies to, the evidence it needs and the function to run. Keep these definitions together so the script can run each applicable check for a request. Save a known failure, a similar healthy case and a case with missing evidence. Run those tests whenever you change the detector or how you collect its inputs.</p>
+<p>Take the <code>no event</code> result from the first detector. Sometimes a user backs out before confirming. Sometimes the assistant says “Booked” and nothing was saved. If you confirm the second bug, you have a reason for another detector. Compare a recorded booking confirmation with the calendar history. A missing event with incomplete history still needs investigation.</p>
+<p>Some problems call for judgment. Did the assistant understand that “Tuesday or Wednesday” meant a choice? If you have permission to inspect the request, you can ask a model to assess it against a written rule. Compare its decisions with examples people have reviewed and send disagreements through the same investigation process.</p>
+<p>Keep looking at user reports and a sample of requests that passed. They can expose failures your current checks miss. When a new detector finds something suspicious, the feedback agent can start with the history you saved.</p>
+<h3>Further reading in the Agentic SDLC series</h3>
+<p>These guides cover the software development lifecycle (SDLC) that a monitoring alert can feed into.</p>
+<ul>
+<li><a href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-engineering-value.html">Get More Engineering Value from Your AI Tokens</a> shows how to write and try out the procedures a coding agent follows.</li>
+<li><a href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-from-report-to-verified-fix.html">Take a Bug From Report to Verified Fix</a> walks through reconstructing an incident, reviewing a change and deciding when the bug can be closed.</li>
+<li><a href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-learning-loop.html">Make Every Fix Improve the Next Investigation</a> explains how to turn a confirmed cause into an issue record, a review question and better instructions for the next investigation.</li>
+</ul>
+<p>Start with a bug you’ve already fixed. Pull up one request where it happened and one that looked almost identical but worked. Which piece of evidence would let a script tell them apart?</p>
+</div>
+<footer class="blog-standard-footer" aria-label="Explore more and follow">
+<div class="blog-reader-links">
+<p><strong><a href="https://deepalis0.github.io/">Keep exploring and learning AI engineering <span aria-hidden="true">→</span></a></strong></p>
+<p>Follow me on <a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> for daily posts about what I’m learning as I build AI products.</p>
+<p>Join other software engineers learning to build AI systems. My newsletter, <a href="https://www.linkedin.com/newsletters/engineer%E2%80%99s-next-chapter-ai-7525050938223493120/">Engineer’s Next Chapter: AI</a>, shows how to build on the skills you already have.</p>
+<p>On <a href="https://x.com/Deepali_Shinde_">X</a>, I think out loud and swap ideas with the engineering community. Come share what you’re building.</p>
+<p class="github-support">Enjoyed this article? <a href="https://github.com/deepalis0/deepalis0.github.io">Support these explainers with a star on GitHub</a>, or share it with someone who might find it useful.</p>
+</div>
+<div class="blog-footer-meta"><span>Deepali Shinde · AI Engineering</span><a href="#top">Back to top ↑</a></div>
+</footer>
+
+</article></main>
+<script>
+(() => {
+  const el = id => document.getElementById(id)
+  const play = el('play'), scrub = el('scrub')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const stages = [
+    ['System','app','One flag','A script finds two calendar events for one meeting request.'],
+    ['Feedback agent','agent','Bug confirmed','The agent checks the calendar records and traces the extra event to a retry.'],
+    ['Feedback agent','agent','Tests pass','The agent tests a proposed change with a retry and two separate requests.'],
+    ['Engineer','person','Approved','An engineer reviews the change and the test results, then approves the fix.'],
+    ['System','app','New version','The release process puts the approved version into service.'],
+    ['Engineer','person','Fix verified','After a lost reply, the retry returned the original event. Calendar history shows only one event was created.'],
+    ['System','app','Next scan','The next scan links repeat flags to the saved issue history so the feedback agent can investigate.']
+  ]
+  let time = 0, running = false, previous = 0, frame = 0
+  function draw(value) {
+    time = Math.max(0,Math.min(6,value))
+    const step = Math.floor(time)
+    const [actor, role, result, message] = stages[step]
+    const ring = el('focusRing'), dot = el('packet')
+    const angle = step * Math.PI / 3
+    ring.setAttribute('cx',180+114*Math.sin(angle))
+    ring.setAttribute('cy',180-114*Math.cos(angle))
+    ring.setAttribute('class',role)
+    ring.setAttribute('stroke','currentColor')
+    const travel = reduced.matches ? 0 : Math.max(0,(time-step-.55)/.45)
+    dot.setAttribute('visibility',travel>0 ? 'visible':'hidden')
+    if(travel>0){
+      const arc = el('arc'+step)
+      const point = arc.getPointAtLength(arc.getTotalLength()*travel)
+      dot.setAttribute('cx',point.x)
+      dot.setAttribute('cy',point.y)
+    }
+    if(el('status').textContent !== message) el('status').textContent = message
+    el('actor').textContent = actor
+    el('actor').setAttribute('class',role)
+    el('result').textContent = result
+    el('counter').textContent = (step+1)+' / 7'
+    scrub.value = time
+    scrub.setAttribute('aria-valuetext', (step+1)+' of 7. '+actor+'. '+message)
+    el('prev').disabled = time === 0
+    el('next').disabled = time === 6
+  }
+  function pause(){
+    cancelAnimationFrame(frame)
+    running = false
+    play.textContent = 'Play'
+  }
+  function animate(now){
+    if(!running) return
+    const interval = Math.max(0,now-previous)
+    previous = now
+    draw(time + interval*Number(el('speed').value)/3700)
+    if(time >= 6) pause()
+    else frame = requestAnimationFrame(animate)
+  }
+  function begin(){
+    pause()
+    if(time >= 6) draw(0)
+    running = true
+    play.textContent = 'Pause'
+    previous = performance.now()
+    frame = requestAnimationFrame(animate)
+  }
+  function seek(value){ pause(); draw(value) }
+  play.onclick = () => running ? pause() : begin()
+  el('replay').onclick = () => { seek(0); begin() }
+  el('prev').onclick = () => seek(Math.ceil(time)-1)
+  el('next').onclick = () => seek(Math.floor(time)+1)
+  scrub.oninput = () => seek(Number(scrub.value))
+  reduced.onchange = () => seek(Math.floor(time))
+  draw(0)
+})()
+</script>
+
+</body>
+</html>

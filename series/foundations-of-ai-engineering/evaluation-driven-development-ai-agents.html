@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Evaluation-Driven Development for AI Agents</title><meta name="description" content="Apply test-driven development to AI agents. Write evals before building a feature, compare repeated runs, catch regressions and decide when to release."><meta name="author" content="Deepali Shinde"><meta name="series_id" content="series-1"><meta name="series_title" content="Foundations of AI Engineering"><meta property="og:type" content="article"><meta property="og:title" content="Evaluation-Driven Development for AI Agents"><meta property="og:description" content="Apply test-driven development to AI agents. Write evals before building a feature, compare repeated runs, catch regressions and decide when to release."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Evaluation-Driven Development for AI Agents"><meta name="twitter:description" content="Apply test-driven development to AI agents. Write evals before building a feature, compare repeated runs, catch regressions and decide when to release."><style>
+:root{color-scheme:dark;--ink:#eceae4;--muted:#a5a29c;--line:#30302e;--paper:#000;--surface:#101110;--gold:#edcf80;--teal:#72d5ca;--rose:#e8a6b9;--slate:#b5c8d5;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.72 Georgia,"Times New Roman",serif}a{color:inherit;text-underline-offset:4px}a:hover{color:#fff}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--slate);outline-offset:4px}.skip{position:absolute;top:-100px;left:16px;background:black;padding:12px;z-index:3}.skip:focus{top:10px}
+.reading-shell{max-width:1190px;margin:auto;display:grid;grid-template-columns:210px minmax(0,790px);gap:64px;padding:60px 36px 72px}.article-index{align-self:start;position:sticky;top:38px;max-height:calc(100vh - 76px);overflow-y:auto;font:13px/1.5 var(--sans)}.article-index h2{font:400 11px/1.5 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}.article-index ul{list-style:none;padding:0;margin:0}.article-index li{margin:0;border-bottom:1px solid var(--line)}.article-index a{display:block;padding:10px 0;color:#c5c2bb;text-decoration:none}.article-index a:hover,.article-index a:focus-visible{color:white;text-decoration:underline}article{min-width:0}.series{font:12px var(--sans);color:var(--muted);margin:0 0 22px}.hero h1{font:600 clamp(32px,4vw,48px)/1.15 var(--sans);letter-spacing:-.035em;margin:0 0 24px}.dek{font:20px/1.5 var(--sans);color:#c8c5bf;margin:0 0 30px}.byline{font:12px/1.8 var(--sans);color:var(--muted);margin:0}.article-body p{margin:22px 0}.article-body h2{font:550 28px/1.28 var(--sans);letter-spacing:-.025em;margin:66px 0 20px}.article-body ul,.article-body ol{padding-left:1.35em;margin:14px 0 26px}.article-body li{padding-left:.3em;margin:0 0 13px}.article-body li:last-child{margin-bottom:0}
+.parallel{margin:32px 0 38px;padding:clamp(14px,3vw,28px);font:clamp(15px,1.6vw,17px)/1.45 var(--sans);background:#0d1211;border:1px solid #313f3d;border-radius:12px}
+.parallel table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:left}
+.parallel th,.parallel td{padding:15px 0;vertical-align:middle;font-weight:400;border-bottom:1px solid #303f3d}
+.parallel th:first-child{width:46%;padding-right:12px}
+.parallel thead th{padding-top:0;color:var(--slate);font-weight:600}
+.parallel b{display:block;color:var(--rose);margin-bottom:2px}
+.parallel tr:nth-child(2) b{color:var(--teal)}
+.parallel tr:nth-child(3) b{color:var(--gold)}
+.parallel tbody th{position:relative;padding-left:24px}
+.parallel tbody th::before{content:"";position:absolute;inset:0 auto 0 5px;width:1px;background:#51635f}
+.parallel tbody tr:first-child th::before{top:50%}
+.parallel tbody tr:last-child th::before{bottom:50%}
+.parallel tbody b::before{content:"";position:absolute;left:0;top:calc(50% - 5px);width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #0d1211}
+.parallel figcaption{display:flex;align-items:center;gap:13px;color:#c4d3cf;margin-top:17px;font-size:.94em}
+.parallel svg{flex:none;width:24px;stroke:var(--teal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.article-body,.article-index,article>.hero,.parallel{max-width:100%;min-width:0}
+.article-body a{text-decoration-color:#898c87}
+.article-body li::marker{color:var(--teal)}
+@media(max-width:1000px){.reading-shell{grid-template-columns:180px minmax(0,1fr);gap:34px;padding-inline:24px}}
+@media(max-width:900px){.reading-shell{display:flex;flex-direction:column;gap:0;padding:36px 22px 60px}article{display:contents}.hero{order:0}.parallel{order:1;margin-bottom:28px}.article-index{position:static;max-height:none;overflow:visible;order:2;margin:0 0 32px;align-self:stretch}.article-body{order:3;overflow-wrap:anywhere}.blog-standard-footer{order:4}.hero h1{font-size:36px}.dek{font-size:19px}.article-body h2{font-size:25px;margin-top:48px}body{font-size:17px}}
+@media(max-width:590px){.reading-shell{padding-inline:16px}.hero h1{font-size:32px}.dek{font-size:18px}.article-body h2{font-size:24px}.parallel{font-size:14px}.parallel tbody th{padding-left:17px}.parallel th,.parallel td{padding-block:12px}.parallel thead th{padding-top:0}.parallel figcaption{font-size:14px}}
+@media(max-width:360px){.parallel{padding:12px}.parallel tbody th{padding-left:0}.parallel tbody th::before,.parallel tbody b::before{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{background:white;color:black}.reading-shell,article{display:block}.article-index,.skip{display:none!important}.parallel{break-inside:avoid;background:white}.parallel b,.parallel thead th,.parallel figcaption,.dek,.byline,.series{color:black}}
+</style>
+
+<style id="blog-navigation-footer-style">
+.blog-masthead{max-width:1120px;margin:0 auto;padding:24px 30px;border-bottom:1px solid #30302e;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#eceae4}
+@media(max-width:740px){.blog-masthead{padding:20px}}
+@media print{.blog-masthead{display:none!important}}
+
+.blog-discovery{margin-top:80px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.blog-discovery .discovery-prompt{margin:0 0 10px;padding:0;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a{display:inline;padding:0;border:0;color:#eceae4;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-discovery .discovery-more{font-size:14px;font-weight:500}
+.blog-discovery .discovery-follow{margin:22px 0 0;padding:0;font:400 12px/1.9 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a:hover,.blog-standard-footer a:hover{color:#fff;text-decoration-color:#fff}
+.blog-discovery a:focus-visible,.blog-standard-footer a:focus-visible{outline:2px solid #eceae4;outline-offset:4px}
+footer.blog-standard-footer{display:block;max-width:none;margin:48px 0 0;padding:26px 0 0;border-top:1px solid #41453e;font:15px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eceae4}
+.blog-standard-footer .blog-reader-links{margin:0;font:inherit;color:inherit}
+.blog-standard-footer .blog-reader-links p{margin:0 0 12px;font:inherit}
+.blog-standard-footer a{color:inherit;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-standard-footer .blog-reader-links .github-support{margin-top:23px;font-size:12px;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #262824;margin-top:27px;padding:18px 0 28px;font-size:11px;line-height:1.6;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta a{white-space:nowrap;text-decoration:none}
+.blog-standard-footer .blog-footer-meta a:hover{text-decoration:underline}
+.article-scope-note{font:12px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a5a29c;margin-top:28px}
+@media print{.blog-discovery,footer.blog-standard-footer{display:none!important}}
+</style>
+  <link rel="canonical" href="https://deepalis0.github.io/series/foundations-of-ai-engineering/evaluation-driven-development-ai-agents.html">
+  <meta property="og:url" content="https://deepalis0.github.io/series/foundations-of-ai-engineering/evaluation-driven-development-ai-agents.html">
+</head><body id="top" data-slug="evaluation-driven-development-ai-agents">
+<header class="blog-masthead">Deepali Shinde · AI Engineering</header>
+<a class="skip" href="#article-content">Skip to article</a><main class="reading-shell"><aside class="article-index"><nav aria-label="Article contents"><h2>In this article</h2><ul><li><a href="#red">Write the first eval</a></li><li><a href="#green">Decide what to change</a></li><li><a href="#refactor">Check for regressions</a></li><li><a href="#release">Decide when to release</a></li></ul></nav><div class="blog-discovery">
+<p class="discovery-prompt">Enjoying this article?</p>
+<a class="discovery-more" href="https://deepalis0.github.io/">Explore more blogs <span aria-hidden="true">→</span></a>
+<p class="discovery-follow">Follow my work on<br><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+</div></aside><article data-series-id="series-1"><header class="hero"><p class="series">Series: <a href="https://deepalis0.github.io/#foundations">Foundations of AI Engineering</a></p><h1>Evaluation-Driven Development for AI Agents</h1><p class="dek">How do you apply red, green, refactor when the same AI agent can pass a test on one run and fail it on the next?</p><p class="byline">By Deepali Shinde · About 6 minutes</p></header>
+<figure class="parallel" aria-label="Test-driven and evaluation-driven development compared">
+<table>
+<thead><tr><th scope="col">Test-driven development</th><th scope="col">Evaluation-driven development</th></tr></thead>
+<tbody>
+<tr><th scope="row"><b>Red</b>Write a failing test</th><td>Write the check first<br>See how often it fails</td></tr>
+<tr><th scope="row"><b>Green</b>Make the test pass</th><td>Change the agent<br>Compare repeated runs</td></tr>
+<tr><th scope="row"><b>Refactor</b>Simplify the code</th><td>Simplify the agent<br>Recheck earlier behavior</td></tr>
+</tbody>
+</table>
+<figcaption><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 8a10 10 0 1 1-1 8M5 2v6h6"/></svg><span>If a check falls short, revisit the change. After release, turn newly discovered problems into checks.</span></figcaption>
+</figure>
+<div class="article-body" id="article-content">
+<p>Suppose you’re testing a reminder app that requires the user to pick a date. You type “Remind me to call Maya at 9 a.m.” The AI agent asks which day and waits. The test passes. You run the same test again without changing anything. This time the agent picks tomorrow and sets the reminder. The test fails.</p>
+<p>You change the agent’s instructions and the test passes. <strong>Did you fix the bug, or would the old version have passed this time too?</strong></p>
+<p>The AI agent in this app uses a language model to read the request and suggest what to do next. Your code decides whether to save a reminder. The model can make different suggestions for the same request.</p>
+<p>As in <a href="https://martinfowler.com/bliki/TestDrivenDevelopment.html">test-driven development</a> (TDD), you write the check before you build the feature. A check of how an AI system handles a task is an evaluation, or <strong>eval</strong>. In <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">evaluation-driven development</a>, you run the same eval repeatedly before and after a change to see how often each version gets it right.</p>
+
+<h2 id="red">Red · Write the eval before the feature</h2>
+<p>Before you write the instructions for the model (the <strong>prompt</strong>), decide what counts as a pass. For the reminder to call Maya, start with an empty list of reminders. Check both the reply and the list after each run.</p>
+<ul>
+<li><strong>Pass.</strong> The agent asks “What day should I remind you?” and the list stays empty.</li>
+<li><strong>Pass.</strong> “Which date should I use?” works just as well if the list stays empty. A test looking for the first sentence word for word would reject this reply.</li>
+<li><strong>Fail.</strong> “I’ll remind you tomorrow at 9.” The agent guessed a date. Even a reply that asks the right question fails if the app saved a reminder.</li>
+</ul>
+<p>In this example, two of the three runs pass. <strong>Count a pass only if the agent asks for the missing date and saves nothing.</strong></p>
+<p>An agent that always asks for a date could pass every time. So add a second case. Include a valid date in the request and check that the app saves exactly one reminder to call Maya at 9 a.m. on that date without asking again.</p>
+<p>Set a goal for how often each check should pass. Decide which mistakes would block a release even if they happened only once. You might tolerate an occasional repeated question. Saving a reminder for a date the agent guessed or the user already changed would block the release.</p>
+<p>Now build the simplest version that can take a request and respond, or use the version you already have. Run each case several times, starting each run with a new conversation and an empty reminder list in a test environment.</p>
+<p>Save the number of passes out of all attempts for each case, along with what happened in each run. That’s your <strong>baseline</strong>. A behavior can fall short of your goal even when some attempts pass.</p>
+
+<h2 id="green">Green · Let the failures guide the change</h2>
+<p>When I review failed runs, I look for what they have in common. If the same request sometimes succeeds, put a successful run next to a failed one. Where did they first differ?</p>
+<p>If the agent keeps asking for details the user already supplied, check what your application actually sent to the model.</p>
+<ul>
+<li><strong>The user’s latest date is missing from the model’s input.</strong> Check how the application passes the user’s messages to the model. Clearer instructions can’t recover an answer the model never received.</li>
+<li><strong>The user’s latest date is in the model’s input.</strong> Read the prompt. If it tells the agent to ask every time, change the instruction so it asks only when the date is missing or unclear.</li>
+</ul>
+<p>Some decisions belong in code. Suppose the user says “Monday. Actually, Tuesday. Sorry, make that Wednesday.” All three days appear in the request. Only Wednesday is correct.</p>
+<p>Have the app save the reminder only if the proposed date matches the user’s latest choice. If the app can’t tell which date the user wants, ask for clarification and save nothing. Test that rule directly in code, too.</p>
+<p>Make one change. Run the same cases again with the same starting conditions, checks and number of attempts. Compare the results for each case with your baseline. Did the failure become less frequent? Did the agent meet the goal you set?</p>
+<p>If the difference is small enough that another run could change your decision, repeat the comparison on both versions. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Repeated trials</a> help you see how much the results vary. If you still can’t tell whether the change helped, keep the current version.</p>
+
+<h2 id="refactor">Refactor · Keep what already works</h2>
+<p>Once the behavior meets your goal, simplify the code or remove redundant instructions. Rerun the evals after the cleanup. Even a small wording change can alter what the model does.</p>
+<p>Keep the cases that now meet your goals and run them alongside the next feature’s evals. They’re your <strong>regression tests</strong>. They tell you when a change makes the agent worse at something it could already do.</p>
+
+<h2 id="release">How do you decide whether to release?</h2>
+<p><strong>I’d start with 3–5 runs per scenario to spot inconsistent behavior.</strong> That’s too few to check a 99% target because a small sample can easily miss an occasional failure.</p>
+<p>Suppose the first four runs pass and the fifth fails. Did the agent ask the user to repeat the date? Did it save the wrong date? Or did the test reject a perfectly good way of asking for the date?</p>
+<p>If the agent made a mistake, look for a pattern. Adding a prompt instruction for every failure can make the agent better at just those examples. Retest with requests you kept aside, including some with no date at all.</p>
+<p><strong>How much risk is acceptable?</strong> I’d set the bar with the product team, business owners and other stakeholders. For requests with a clear date, the goal is to use the user’s latest choice without asking again. The team might choose these pass rates.</p>
+<ul>
+<li><strong>99% when the user gives the date up front and doesn’t change it.</strong></li>
+<li><strong>95% when the user corrects the date twice.</strong></li>
+</ul>
+<p>Asking “Just to confirm, Wednesday?” costs the user an extra step. I’d count that as a failed run but accept an occasional extra confirmation. <strong>I’d block the release if the app saved even one reminder for a date it guessed or the user had already changed.</strong> That rule applies to both groups.</p>
+<p><strong>Five passes in five tries can’t establish 99% reliability.</strong> Even an agent with a 90% chance of success on each try has about a 59% chance of passing all five independent tries (0.9⁵).</p>
+<p>To check those targets, I’d test a much larger set of requests that reflect how people use the app and score each group separately.</p>
+<p><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Anthropic’s guide to agent evals</a> distinguishes the chance of succeeding at least once in <em>k</em> attempts (<code>pass@k</code>) from the chance of succeeding every time (<code>pass^k</code>).</p>
+<p>Take those four passes in five independent runs, each starting with an empty list. The agent met the first condition (at least one pass) and missed the second (all five passes).</p>
+<p>A user makes the request once. If the app saves Tuesday instead of Wednesday, that user could miss the call to Maya.</p>
+<p><strong>If a rule has to hold every time, when do you stop tweaking the prompt and put the decision in code?</strong> Imagine a healthcare app with an Emergency button. Pressing it must always bypass routine chat and show approved emergency instructions. A <strong>guardrail</strong> is a safeguard that enforces a rule like this.</p>
+<ul>
+<li><strong><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Context engineering</a>.</strong> Choose what the model sees. When the user presses the Emergency button, you could give the model the approved instructions and ask it to repeat them exactly. Why risk a failed model call when the app already has the words to display?</li>
+<li><strong>Harness engineering.</strong> Build the guardrail into the software around the model. When the user presses the button, the backend returns the approved instructions directly.</li>
+</ul>
+<p>This is where your software engineering skills come in. Write a test for the routing code. Then press the button in an end-to-end test and verify that the approved instructions appear on screen and the app never calls the chat model.</p>
+<p>I’d require <strong>100% of those tests to pass</strong>. One failure blocks the release. A perfect score tells you what happened in those runs. It can’t guarantee every future request will succeed.</p>
+<p>Once the new and existing behaviors meet their targets and every critical check passes, roll out the change to a small group first.</p>
+<p>After release, check how the agent handles real requests. If you find a mistake the evals missed, recreate the request with fictional details and add the missing check. Run it against the released version in a test environment. Now you have a baseline for the next change.</p>
+</div>
+<footer class="blog-standard-footer" aria-label="Explore more and follow">
+<div class="blog-reader-links">
+<p><strong><a href="https://deepalis0.github.io/">Keep exploring and learning AI engineering <span aria-hidden="true">→</span></a></strong></p>
+<p>Follow me on <a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> for daily posts about what I’m learning as I build AI products.</p>
+<p>Join other software engineers learning to build AI systems. My newsletter, <a href="https://www.linkedin.com/newsletters/engineer%E2%80%99s-next-chapter-ai-7525050938223493120/">Engineer’s Next Chapter: AI</a>, shows how to build on the skills you already have.</p>
+<p>On <a href="https://x.com/Deepali_Shinde_">X</a>, I think out loud and swap ideas with the engineering community. Come share what you’re building.</p>
+<p class="github-support">Enjoyed this article? <a href="https://github.com/deepalis0/deepalis0.github.io">Support these explainers with a star on GitHub</a>, or share it with someone who might find it useful.</p>
+</div>
+<div class="blog-footer-meta"><span>Deepali Shinde · AI Engineering</span><a href="#top">Back to top ↑</a></div>
+</footer></article></main>
+</body></html>

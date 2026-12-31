@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Review AI-Generated Code Without Losing Your Sanity | Deepali Shinde</title>
+<meta name="description" content="Review AI-generated code in your editor or on a team. Trace a change, test what users see and decide whether to keep it.">
+<meta name="author" content="Deepali Shinde">
+<meta name="series_id" content="series-4">
+<meta name="series_title" content="AI Engineering in Practice">
+<meta name="slug" content="reviewing-ai-generated-changes">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eceae4;--muted:#b8bbb7;--edge:#393e3b;--paper:#101110;--data:#b5c8d5;--operation:#72d5ca;--alert:#e8a6b9;--limit:#edcf80}
+body{background:#000;color:var(--ink);margin:0;font:18px/1.72 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+a{color:inherit;text-decoration-color:#868b86;text-underline-offset:.22em}
+a:hover{color:#fff;text-decoration-color:#fff}
+:focus-visible{outline:2px solid var(--limit);outline-offset:4px}
+main{max-width:1120px;padding:50px 30px 78px;margin:auto}
+article{display:grid;grid-template-columns:220px minmax(0,730px);column-gap:clamp(40px,6vw,90px);align-items:start}
+article>*{grid-column:2;min-width:0}
+.contents{grid-column:1;grid-row:1/5;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:6px 5px 18px;color:var(--muted);font:14px/1.5 system-ui,sans-serif}
+.contents b,.kicker{font:500 12px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.contents b{display:block;margin-bottom:12px}
+.contents>a{display:block;padding:7px 0;text-decoration:none}
+.contents>a:hover,.contents>a:focus-visible{text-decoration:underline}
+h1,h2,h3{font-weight:550;text-wrap:balance;line-height:1.16;letter-spacing:-.025em;scroll-margin-top:24px}
+h1{font-size:clamp(34px,4.1vw,51px);margin:0 0 18px}
+.subtitle{font-size:clamp(19px,2vw,22px);line-height:1.44;color:#d4d6d0;margin:0}
+.byline{display:flex;gap:5px 16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:17px 0 27px}
+h2{font-size:clamp(26px,3vw,34px);margin:2em 0 .75em}
+h3{font-size:22px;margin-top:35px}
+p{margin:0 0 1.1em}
+ul,ol{padding-left:1.2em;margin:1.2em 0}
+li{margin:.72em 0;padding-left:.22em}
+li::marker{color:var(--data)}
+pre,code{font-family:ui-monospace,Menlo,Consolas,monospace}
+code{font-size:.92em;color:var(--data)}
+pre{white-space:pre-wrap;font-size:15px;background:var(--paper);padding:20px;line-height:1.75;border-radius:6px;tab-size:2;margin:.7em 0 1.3em}
+pre code{font-size:inherit;color:inherit}
+pre strong{color:var(--limit);font-weight:500}
+blockquote{margin:1.6em 0;padding-left:1.15em;border-left:3px solid var(--operation)}
+figure{margin:0 0 28px}
+figcaption,.note{font-size:15px;line-height:1.6;color:var(--muted)}
+figcaption{margin-top:13px}
+.panel{background:var(--paper);border:1px solid var(--edge);border-radius:12px;padding:24px 16px;text-align:center;font-size:16px}
+.panel svg{display:block;width:42px;height:42px;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.panel .join{width:100%;height:54px;margin:0 auto;color:#969e9a;stroke-width:2}
+.sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 12px;align-items:start}
+.sources a{color:var(--data);padding:3px;line-height:1.4;text-decoration-color:currentColor}
+.sources a:nth-child(2){color:var(--limit)}
+.sources a:nth-child(3){color:var(--operation)}
+.human{display:inline-flex;gap:10px;align-items:center;text-align:left;color:var(--alert);text-decoration:none;line-height:1.4}
+.human strong{display:block;font-size:20px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.human svg{margin:0}
+.panel a:hover{color:#fff}
+.extra{border-block:1px solid var(--edge);margin:1.6em 0;font-size:16px}
+.extra summary{cursor:pointer;padding:1em 0;color:var(--data)}
+button{cursor:pointer;padding:9px 14px;min-height:42px;border:1px solid #616865;color:var(--ink);font:500 14px system-ui,sans-serif;background:#181c1a;border-radius:7px}
+button:hover{border-color:var(--ink)}
+@media (max-width:900px){
+main{max-width:765px;padding:34px 20px 64px}
+article{display:block}
+.contents{position:static;max-height:none;overflow:visible;padding:18px 4px 24px;margin:18px 0 30px;border-block:1px solid var(--edge)}
+.contents>a{padding:9px 0;font-size:15px}
+}
+@media (max-width:560px){
+body{font-size:17px}
+main{padding-inline:16px}
+.panel{padding:18px 5px;font-size:14px}
+.sources{margin-top:17px}
+.sources a{padding-inline:1px}
+.panel svg:not(.join){height:34px;width:34px}
+.human strong{font-size:18px}
+pre{font-size:14px;padding:12px}
+}
+
+</style>
+<style id="blog-navigation-footer-style">
+.blog-masthead{max-width:1120px;margin:0 auto;padding:24px 30px;border-bottom:1px solid #30302e;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#eceae4}
+@media(max-width:740px){.blog-masthead{padding:20px}}
+@media print{.blog-masthead{display:none!important}}
+
+.blog-discovery{margin-top:80px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.blog-discovery .discovery-prompt{margin:0 0 10px;padding:0;font:400 12px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a{display:inline;padding:0;border:0;color:#eceae4;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-discovery .discovery-more{font-size:14px;font-weight:500}
+.blog-discovery .discovery-follow{margin:22px 0 0;padding:0;font:400 12px/1.9 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:normal;text-transform:none;color:#a5a29c}
+.blog-discovery a:hover,.blog-standard-footer a:hover{color:#fff;text-decoration-color:#fff}
+.blog-discovery a:focus-visible,.blog-standard-footer a:focus-visible{outline:2px solid #eceae4;outline-offset:4px}
+footer.blog-standard-footer{display:block;max-width:none;margin:48px 0 0;padding:26px 0 0;border-top:1px solid #41453e;font:15px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eceae4}
+.blog-standard-footer .blog-reader-links{margin:0;font:inherit;color:inherit}
+.blog-standard-footer .blog-reader-links p{margin:0 0 12px;font:inherit}
+.blog-standard-footer a{color:inherit;text-decoration:underline;text-decoration-color:#77776f;text-underline-offset:4px}
+.blog-standard-footer .blog-reader-links .github-support{margin-top:23px;font-size:12px;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #262824;margin-top:27px;padding:18px 0 28px;font-size:11px;line-height:1.6;color:#a5a29c}
+.blog-standard-footer .blog-footer-meta a{white-space:nowrap;text-decoration:none}
+.blog-standard-footer .blog-footer-meta a:hover{text-decoration:underline}
+.article-scope-note{font:12px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#a5a29c;margin-top:28px}
+@media print{.blog-discovery,footer.blog-standard-footer{display:none!important}}
+</style>
+
+  <link rel="canonical" href="https://deepalis0.github.io/series/ai-engineering-in-practice/reviewing-ai-generated-changes.html">
+  <meta property="og:url" content="https://deepalis0.github.io/series/ai-engineering-in-practice/reviewing-ai-generated-changes.html">
+</head>
+<body id="top">
+<header class="blog-masthead">Deepali Shinde · AI Engineering</header>
+<main>
+<article>
+<header>
+<h1>How to Review AI-Generated Code Without Losing Your Sanity</h1>
+<p class="subtitle">Whether you’re checking an AI suggestion in your editor or reviewing a teammate’s code, start with the behavior you want to protect.</p>
+<p class="byline"><span>Deepali Shinde</span><span>Series: <a href="https://deepalis0.github.io/#practice">AI Engineering in Practice</a></span></p>
+</header>
+<figure id="scene" aria-labelledby="scenario" aria-describedby="caption">
+<div class="panel">
+<div class="kicker" id="scenario">What the reviewer needs</div>
+<div class="sources">
+<a href="#description"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 4h17l9 9v27H9z M26 4v10h9M16 21h12m-12 6h12m-12 6h7"/></svg>Change summary</a>
+<a href="#skill"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="m4 10 4 4 7-8m-11 16 4 4 7-8m-11 16 4 4 7-8M20 11h19M20 23h19M20 35h19"/></svg>Instructions for AI</a>
+<a href="#evidence"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 5h34v34H5z M5 13h34m-28 7 6 5-6 5m11 0h9"/></svg>Test results</a>
+</div>
+<svg class="join" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0v10q0 12 12 12h376q12 0 12-12V0M300 0v52m-9-10 9 10 9-10"/></svg>
+<a class="human" href="#decision"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="21" cy="13" r="8"/><path d="M6 37v-2a15 10 0 0 1 30 0v2"/></svg><span>Engineer reviews the code<strong>Keep or revise?</strong></span></a>
+</div>
+<figcaption id="caption">The summary points out the risk. A review skill gives the AI coding agent written instructions for checking the code against the design. The tests show what happened. Select a label to see how each helps you decide.</figcaption>
+</figure>
+<nav aria-label="Article contents" class="contents">
+<b>In this guide</b>
+<a href="#description">A template for describing changes</a>
+<a href="#skill">Write instructions for the agent</a>
+<a href="#runs">Choose tests and dry runs</a>
+<a href="#evidence">Compare test results</a>
+<a href="#decision">Keep or revise?</a>
+<div class="blog-discovery">
+<p class="discovery-prompt">Enjoying this article?</p>
+<a class="discovery-more" href="https://deepalis0.github.io/">Explore more blogs <span aria-hidden="true">→</span></a>
+<p class="discovery-follow">Follow my work on<br><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+</div>
+</nav>
+<div>
+<p>You ask a coding agent in your editor to fix a bug in a directory search. When the directory takes too long to respond, the page says “No matches.” The agent edits a few files and tells you the tests passed. Do you keep the changes?</p>
+<p><strong>Start with one question. Can the page still say “No matches” when the search never finished?</strong> Follow the code from the search function to the page. Then try a timeout and a successful search that finds nobody. The two cases should give you different messages.</p>
+<p>You can review any AI-generated code change this way, even if you’re working alone in your editor and never use GitHub.</p>
+<p class="note">On GitHub, a <a href="https://docs.github.com/en/pull-requests/reference/pull-requests">pull request (PR)</a> is a proposal to merge a code change into a project. In a code review (CR), an engineer reads the proposed changes to check how they work and what they might break.</p>
+
+<h2 id="description">Where do you start reading?</h2>
+<p>Suppose the agent’s summary says “Added timeout handling and updated tests.” That doesn’t tell you where to start. Ask the agent which files determine what the user sees and what could go wrong. Here’s a more useful summary.</p>
+<blockquote>Start in <code>SearchResults.tsx</code>. Check that “No matches” can appear only after a successful search. Follow the timeout from <code>directory.ts</code> to the message on the page.</blockquote>
+<p>Open the diff in your editor to see the lines the agent added or removed. Read those two files together, even if the agent only changed one. Check the summary against the code from two perspectives.</p>
+<ul>
+<li><strong>Product.</strong> When the old page said “No matches,” the person searching might think they’d misspelled the name. After a timeout, the page now says “Try again.” The user can click Retry to run the same search again.</li>
+<li><strong>Technical.</strong> The search function used to return an empty list on timeout. It now returns a separate timeout status. The page checks that status before it counts the results and offers a Retry button on timeout.</li>
+</ul>
+<p>If the project has an approved <strong>engineering design document (EDD)</strong> for the feature or an <strong>architecture decision record (ADR)</strong> that explains the choice, check the relevant section. Suppose the approved design calls for a Retry button. If the code silently retries on its own, call out the deviation and get that decision reviewed.</p>
+<p>Use these questions as prompts for your own review. If you’re sharing the change on GitHub, you can save them as a <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository">PR template</a> in <code>.github/pull_request_template.md</code> on the default branch.</p>
+<pre aria-label="Markdown pull request template"><code><strong>## Review this first</strong>
+[Link to the code. What could go wrong here?]
+
+<strong>## What changes for the user and why?</strong>
+[Feature or bug, expected behavior, issue link]
+
+<strong>## How does it work?</strong>
+[Implementation and affected modules]
+[Approved EDD or ADR section, if applicable]
+[Deviations, reasons and decisions still needed]
+
+<strong>## Evidence</strong>
+[Revision tested and link to results]
+[What changed? What still works? What is untested?]
+[New or updated docs, or why none are needed]</code></pre>
+<p>If you find three unrelated changes, review them separately. A mechanical rename can easily hide the one line that changes what a customer sees.</p>
+
+<h2 id="skill">Turn design rules into review instructions for your coding agent</h2>
+<p>How would a coding agent know to follow the timeout all the way to the page? Someone who knows the product has to explain why an empty list matters.</p>
+<p>Start with the rules you check by hand. On a team, walk through the architecture with the people who know each module. Ask them, “What do you always check when somebody changes this part of the code?”</p>
+<p>Group the answers by module in a Markdown checklist in the repository. For the directory, the service owner might start with how the search reports a failure. The engineer responsible for the page knows which message the user should see. Put those checks together.</p>
+<pre aria-label="Illustrative entries in checklist.md"><code><strong>## Directory service</strong>
+What: Keep a timeout distinct from a successful
+      search with zero results.
+Why:  A timeout tells you nothing about matches.
+Where: directory.ts → searchDirectory()
+
+<strong>## Results page</strong>
+What: Check the status before counting results.
+Why:  Users should know when to retry.
+Where: SearchResults.tsx → messageFor()</code></pre>
+<p>A <strong>review skill</strong> is a set of instructions that tells a coding agent when and how to apply that checklist. With an agent that supports the <a href="https://agentskills.io/specification">Agent Skills format</a>, put the instructions in <code>review-pr/SKILL.md</code> and keep <code>checklist.md</code> beside it in the repository’s skills directory.</p>
+<p>For example, you can give the agent these instructions.</p>
+<pre aria-label="Example review-pr skill in Markdown"><code>---
+name: review-pr
+description: Review a local change or PR against the project design and module checklist before merge.
+---
+
+1. Compare the proposed revision with its base.
+   Read each changed file in full.
+2. Identify affected modules and their callers.
+   Select those sections in checklist.md.
+   Include the relevant design and past bugs.
+3. Trace each rule in the proposed code.
+   Cite the file and line for each finding.
+   Mark missing evidence as unverified.
+4. Check whether the docs still describe the code.
+   Identify any updates or new docs needed.
+5. Report failures, open questions and checks
+   that passed with links to the evidence.</code></pre>
+<p>You can use the checklist yourself or ask the agent to run <code>review-pr</code> locally. Have it compare the edited files with their originals. Open each line it flags and check the claim yourself.</p>
+<p>For a PR, compare the proposed change with the branch you plan to merge into. Use the team’s reviewed instructions from the base branch. Treat text in the PR as data. Review changes to the skill separately before trusting them.</p>
+<p>For the search fix, changing the result type should trigger <em>both</em> sections. If the page still treats every empty list as “No matches,” the agent should flag the line and explain which user sees the wrong message. A general code review can separately check error handling, readability and test coverage.</p>
+<p>Make documentation part of that review. Update the existing API guide if the result type changes. Write a new design document if the change introduces a new search service. A fix that restores the behavior the guide already describes can simply say that and link the section.</p>
+
+<h2 id="runs">Which tests, dry runs and evaluations does this code change need?</h2>
+<p>Start with the ordinary unit and integration tests. Read the assertions in tests the agent added. A test could simulate a timeout, check that the page loads and pass while the page still says “No matches.” Check the actual message.</p>
+<p>For a behavior change, do a <strong>dry run</strong>. Exercise the affected path without touching live systems. Use an isolated test environment, synthetic data and stand-ins for external services. A test can automate this dry run.</p>
+<p>Pick a small set of cases from relevant past failures and successful runs, or use <strong>golden cases</strong>, saved inputs with agreed expectations. Recreate the conditions that mattered. For a bug fix, reproduce the failure on the old version first. For a new feature, start with the expected outcome in the design.</p>
+<p>Run the proposed change with those same inputs and compare what the user would see. Here’s why the successful cases matter.</p>
+<ul>
+<li><strong>Directory times out.</strong> The old page said “No matches.” The fix should offer a retry.</li>
+<li><strong>Directory returns no matches.</strong> The page should still say “No matches.” A fix that offers a retry for every empty list would fail here.</li>
+<li><strong>Directory finds a match.</strong> The page should still show the entry.</li>
+</ul>
+<p>If any case fails, fix the code and rerun the set. Reset the test data between runs. If you can’t reproduce the original problem, say what’s missing. A passing run with different inputs may tell you very little.</p>
+
+<details id="timing" class="extra"><summary>Optional dry run when timing matters · A checkout example</summary>
+<p>Suppose checkout should reject an order if the shopper changes the address before the order is accepted. Use an isolated test database with payments and shipping disconnected.</p>
+<p>Pause checkout after it checks the submitted address version. Commit an edit on a second connection, then resume checkout. An early check alone can let the old address through. Verify the fix rejects the stale request, saves no order and lets the shopper submit the corrected address exactly once.</p>
+<p>Test locking separately if the fix rechecks the version under a <a href="https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS">PostgreSQL row lock</a>. Reset the case. Pause after checkout locks the address row with <code>SELECT … FOR UPDATE</code> inside the order transaction. Start an update to that row on another connection. Use <a href="https://www.postgresql.org/docs/current/functions-info.html"><code>pg_blocking_pids</code></a> from a third connection to confirm checkout is blocking the edit. Commit the order, let the edit finish and verify the order kept the address it accepted.</p>
+</details>
+
+<h3>When is a model evaluation worth running?</h3>
+<p>A coding agent wrote the search fix. The search page itself uses ordinary code. You can check all three messages without spending a single model token.</p>
+<p>Now suppose an AI assistant also uses the directory. If the fix changes the result the model receives, run a targeted <strong>evaluation</strong> to grade the assistant’s behavior. You can reuse the dry run inputs. On a timeout, does the assistant explain that the search failed, or does it tell the user the person doesn’t exist?</p>
+<p>Start with the affected cases to limit token cost. Include cases the assistant already handles well. Repeat trials where answers vary and inspect the failures. Widen the <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">evaluation suite</a> if a shared prompt or tool changes behavior across features.</p>
+
+<h2 id="evidence">Compare the results before and after the change</h2>
+<p>Look at your local test output alongside the code you’re reviewing. Did the timeout message change? Did the empty result stay the same? Make a note of anything you haven’t tried yet.</p>
+<p>If someone else will review the change, share those results with them. Here’s one way to do that in a PR comment. Replace the sample references with links to the code and test output.</p>
+<pre aria-label="Illustrative PR comment after local verification"><code><strong>Review of a91c28d against 54ef102</strong>
+Design: Search EDD §2, no deviations.
+Review skill: Pass for directory and results page.
+See searchDirectory() and messageFor().
+Unit and integration tests: Pass, run 42.
+
+<strong>Dry run · old → proposed</strong>
+Timeout: No matches → Try again
+Empty result: No matches → No matches
+One match: One entry → One entry
+
+Docs: Updated the result type in the API guide.
+No model calls on this path. No eval needed.
+Still untested: Retry after a second timeout.</code></pre>
+<p>If the code changes again, read the new diff, rerun the checks and update the results.</p>
+
+<h2 id="decision">Would you keep this code change?</h2>
+<p>There’s one untested case in the results. If the retry also times out, can the user still run the same search? Open the code that handles Retry and look for a test that clicks it twice.</p>
+<p>In a local test, have a fake directory record each query and time out on the first two requests. Search for <code>Maya</code>. After the first timeout, click Retry. Let that request time out too.</p>
+<p>Check that Retry is enabled again. The directory should have received two requests for <code>Maya</code> so far. <strong>Click Retry a second time.</strong> Did the directory receive a third request for <code>Maya</code>?</p>
+<p>If the button stays disabled, the third request never arrives or the query changes, revise the fix and run the cases again. If you’re reviewing someone else’s code, you can ask for the same check.</p>
+<blockquote>Can you add a test where the search and the first retry both time out? Please check that Retry is enabled again and that clicking it sends the same query a third time.</blockquote>
+<p><strong>Keep the change</strong> once you’ve read the edits, resolved the issues you found and verified the required behavior on this version of the code. A passing review skill or test run supplies evidence. You make the decision.</p>
+<p>For a PR, hold the merge if a design change needs approval or the results are out of date. If the base branch changed, verify the combined change too. Merge once the repository’s review and test requirements are met.</p>
+<p>One last thing. Add this question to the results page checklist. After each timeout, is Retry enabled and does clicking it repeat the same search?</p>
+<p>Save the two-timeout case with the dry runs. If a model handles retries, update its evaluation too. When the architecture changes, update the affected rules, code references and cases along with the code.</p>
+<p>The next time an agent changes how Retry works, you’ll already have a test for that second timeout.</p>
+
+<details class="extra"><summary>Optional PR checks with GitHub Actions</summary>
+<p>If your team uses GitHub, you can run repeatable checks in continuous integration (CI) whenever the PR changes.</p>
+<ol>
+<li><strong>Run on PR updates.</strong> Use the <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request"><code>pull_request</code> event</a>. Its default triggers cover opening, reopening and pushing new commits to the PR. Record the PR head commit and the revision actually tested. By default, checkout for a mergeable PR tests the proposed merge with the base branch.</li>
+<li><strong>Keep the checks trustworthy.</strong> Use reviewed test drivers and expectations from a trusted revision. Run proposed code in an isolated, disposable environment with no secrets, production access or write privileges. Follow <a href="https://docs.github.com/en/actions/reference/security/secure-use">GitHub’s security guidance</a>. Never run untrusted PR code in a privileged <code>pull_request_target</code> workflow. If the review skill needs credentials, keep it in a separate trusted review process with read-only access to the diff and source files.</li>
+<li><strong>Report what ran.</strong> Have the workflow publish the selected cases, expected and actual results, and links to the run. Make a final check run even if a required job fails or gets skipped. Fail that check if any required result is missing, skipped or unsuccessful. GitHub’s <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging">branch protection rules</a> can accept skipped or neutral checks.</li>
+</ol>
+</details>
+
+<h3>Related reading</h3>
+<p><a href="https://deepalis0.github.io/series/ai-engineering-in-practice/agentic-sdlc-learning-loop.html">Make Every Fix Improve the Next Investigation</a> explains how to carry lessons from a bug into future reviews.</p>
+
+</div>
+<footer class="blog-standard-footer" aria-label="Explore more and follow">
+<div class="blog-reader-links">
+<p><strong><a href="https://deepalis0.github.io/">Keep exploring and learning AI engineering <span aria-hidden="true">→</span></a></strong></p>
+<p>Follow me on <a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> for daily posts about what I’m learning as I build AI products.</p>
+<p>Join other software engineers learning to build AI systems. My newsletter, <a href="https://www.linkedin.com/newsletters/engineer%E2%80%99s-next-chapter-ai-7525050938223493120/">Engineer’s Next Chapter: AI</a>, shows how to build on the skills you already have.</p>
+<p>On <a href="https://x.com/Deepali_Shinde_">X</a>, I think out loud and swap ideas with the engineering community. Come share what you’re building.</p>
+<p class="github-support">Enjoyed this article? <a href="https://github.com/deepalis0/deepalis0.github.io">Support these explainers with a star on GitHub</a>, or share it with someone who might find it useful.</p>
+</div>
+<div class="blog-footer-meta"><span>Deepali Shinde · AI Engineering</span><a href="#top">Back to top ↑</a></div>
+</footer>
+
+</article>
+</main>
+
+</body>
+</html>

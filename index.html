@@ -20,8 +20,16 @@
     h1 { margin: 0; font-size: clamp(40px, 6vw, 64px); line-height: 1.12; letter-spacing: -.045em; font-weight: 600; }
     .intro { max-width: 610px; margin: 22px 0 0; color: #c8c5bf; font-size: 21px; }
     .start-here { max-width: 610px; margin: 24px 0 0; padding-left: 16px; border-left: 3px solid #72d5ca; }
-    .follow { margin: 18px 0 0; color: #bdbab3; font-size: 16px; }
-    .follow a { color: #eceae4; }
+    .follow { margin: 32px 0 0; color: #bdbab3; font-size: 15px; line-height: 1.5; }
+    .follow h2 { font-size: 18px; letter-spacing: normal; color: #eceae4; }
+    .follow p { margin: 0; }
+    .follow p + p { margin-top: 16px; }
+    .follow a { color: #eceae4; font-weight: 500; text-decoration-color: #72d5ca; }
+    @media (min-width: 940px) {
+      header { display: grid; grid-template-columns: minmax(0, 1fr) 270px; column-gap: 42px; }
+      header > :where(.author, h1, .intro, .start-here) { grid-column: 1; }
+      .follow { grid-column: 2; grid-row: 2 / 6; align-self: start; margin: 0; padding-left: 24px; border-left: 1px solid #30302e; }
+    }
     section { --accent: #72d5ca; padding: 44px 0; }
     section[aria-labelledby="voice"] { --accent: #edcf80; }
     section + section { border-top: 1px solid #30302e; }
@@ -53,7 +61,12 @@
       <h1>AI Engineering</h1>
       <p class="intro">Practical guides for software engineers learning to build AI products.</p>
       <p class="start-here"><strong>Start here · <a href="series/foundations-of-ai-engineering/software-to-ai-engineering-first-product.html">Building Your First AI Product</a></strong><br>If you already build software, these six mental models show what changes when you add a model to your application.</p>
-      <p class="follow">Follow along on <a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a> and <a href="https://x.com/Deepali_Shinde_">X</a>.</p>
+      <aside class="follow" aria-labelledby="follow-heading">
+        <h2 id="follow-heading">Follow along</h2>
+        <p><a href="https://www.linkedin.com/in/deepali-deelip-shinde/">LinkedIn</a><br>Daily lessons from building AI products.</p>
+        <p><a href="https://www.linkedin.com/newsletters/engineer%E2%80%99s-next-chapter-ai-7525050938223493120/">Engineer’s Next Chapter: AI</a><br>Subscribe to my newsletter and join other software engineers learning to build AI systems.</p>
+        <p><a href="https://x.com/Deepali_Shinde_">X</a><br>Join the engineering community and swap ideas about what you’re building.</p>
+      </aside>
     </header>
     <main>
       <section aria-labelledby="foundations">
@@ -62,6 +75,8 @@
         <ul class="articles">
           <li><a href="series/foundations-of-ai-engineering/software-to-ai-engineering-first-product.html"><span class="title">Building Your First AI Product: Six Mental Models for Software Engineers</span><span class="arrow" aria-hidden="true">↗</span></a></li>
           <li><a href="series/foundations-of-ai-engineering/ai-workflows-mental-model-general-engineers.html"><span class="title">Your AI Says “Done.” Did the Action Actually Happen?</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="series/foundations-of-ai-engineering/build-first-ai-agent-evaluation-suite.html"><span class="title">Build Your First AI Agent Evaluation Suite</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="series/foundations-of-ai-engineering/evaluation-driven-development-ai-agents.html"><span class="title">Evaluation-Driven Development for AI Agents</span><span class="arrow" aria-hidden="true">↗</span></a></li>
         </ul>
       </section>
       <section aria-labelledby="voice">
@@ -69,15 +84,19 @@
         <p class="description">For engineers who want to understand how conversational voice agents work and start building them. Explore how speech, models, backend tools, and call handling come together in a working conversation.</p>
         <ul class="articles">
           <li><a href="series/voice-ai-engineering/how-voice-ai-agents-work.html"><span class="title">How Voice AI Agents Work: An Architecture Guide for Software Engineers</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="series/voice-ai-engineering/what-building-a-voice-ai-agent-taught-me.html"><span class="title">What Building a Voice AI Agent Without a Framework Taught Me</span><span class="arrow" aria-hidden="true">↗</span></a></li>
         </ul>
       </section>
       <section aria-labelledby="practice">
         <h2 id="practice">AI Engineering in Practice</h2>
-        <p class="description">Follow a three-part Agentic SDLC series from building a local playbook, through verifying a bug fix, to using what you learned in the next investigation.</p>
+        <p class="description">Follow the three-part Agentic SDLC series, then explore how to review AI-generated code, build a self-monitoring loop and create your own personal branding engine.</p>
         <ul class="articles">
           <li><a href="series/ai-engineering-in-practice/agentic-sdlc-engineering-value.html"><span class="title">Part 1 · Get More Engineering Value from Your AI Tokens</span><span class="arrow" aria-hidden="true">↗</span></a></li>
           <li><a href="series/ai-engineering-in-practice/agentic-sdlc-from-report-to-verified-fix.html"><span class="title">Part 2 · Take a Bug From Report to Verified Fix</span><span class="arrow" aria-hidden="true">↗</span></a></li>
           <li><a href="series/ai-engineering-in-practice/agentic-sdlc-learning-loop.html"><span class="title">Part 3 · Make Every Fix Improve the Next Investigation</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="series/ai-engineering-in-practice/build-your-personal-branding-engine.html"><span class="title">How to Build Your Own AI-Powered Personal Branding Engine</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="series/ai-engineering-in-practice/reviewing-ai-generated-changes.html"><span class="title">How to Review AI-Generated Code Without Losing Your Sanity</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="series/ai-engineering-in-practice/self-monitoring-loop.html"><span class="title">How to build a self-monitoring loop for an AI agent</span><span class="arrow" aria-hidden="true">↗</span></a></li>
         </ul>
       </section>
     </main>
