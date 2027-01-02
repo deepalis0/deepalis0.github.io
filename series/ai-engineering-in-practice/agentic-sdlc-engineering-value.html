@@ -84,10 +84,11 @@ footer.blog-standard-footer{display:block;max-width:none;margin:48px 0 0;padding
 </div></nav><div class="article-body">
 
 <section class="reading-section" aria-labelledby="architecture"><h2 id="architecture">Turn the architecture into instructions the agent can use</h2>
+<p>You can take this playbook with you when you switch AI models or IDEs. The <a href="https://agentskills.io/">Agent Skills open standard</a> defines what goes inside a skill folder. How you install and activate a skill depends on your coding agent.</p>
 <p>The lead starts with the architecture and written design decisions, then creates three connected repository artifacts:</p>
 <ul><li><strong>Skills:</strong> task instructions: what to inspect, do and return.</li><li><strong>Issue buckets:</strong> Cause-based categories, such as call orchestration, grouping known issues and their fixes in shared Markdown. Call-specific evidence stays in Jira.</li><li><strong>Review checklists:</strong> what to inspect, why it matters and where the implementing code lives.</li></ul>
 <p>For a voice app, generating a goodbye and finishing playback are separate operations. Encode that boundary in a minimal skill for investigating cutoffs:</p>
-<p class="code-label">Starter file: <code>.cursor/skills/voice-triage/SKILL.md</code></p>
+<p class="code-label">Example project path: <code>.agents/skills/voice-triage/SKILL.md</code></p>
 <pre class="code-panel"><code>---
 name: voice-triage
 description: Investigate a voice call whose closing speech was cut off.
@@ -96,7 +97,7 @@ Inspect the supplied transcript, playback-completion and hangup events.
 Reconstruct their order and inspect the owning call-control code.
 Return the observed sequence, missing evidence and next check.
 Do not propose a change before reviewing that evidence.</code></pre>
-<p>Save this example at the project path shown. <a href="https://cursor.com/docs/skills">Cursor discovers project skills</a> in these folders; invoke <code>/voice-triage</code> in chat with the relevant design and permitted incident evidence.</p>
+<p>Save the file in a skills directory your coding agent supports. Depending on the tool, you can select <code>voice-triage</code> by name or describe the cutoff and let the agent match your request to the skill’s description. Either way, provide the relevant design notes and only the incident evidence you’re allowed to share.</p>
 <p><strong>Paired review check:</strong> “For normal closing, does call-control code wait for the closing response’s playback completion before hangup? Check the matching response so speech is not cut off.”</p>
 <p>In my setup, skills use <a href="https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills">three levels, loaded progressively</a>: a description for selection, the procedure in <code>SKILL.md</code>, and supporting resources when needed.</p>
 <p>A retrieval recipe supplies commands; a script reduces noisy evidence to a timeline; the agent interprets it. Model context goes toward the decision. Skills reference shared records rather than copying them.</p>
